@@ -13,7 +13,7 @@ public sealed class UsageProfileTests
     [InlineData(DayOfWeek.Thursday)]
     [InlineData(DayOfWeek.Friday)]
     [InlineData(DayOfWeek.Saturday)]
-    public void ForDay_WithValidProfile_ReturnsTheDayIntervals(DayOfWeek day)
+    public void ForDay_ValidProfile_ReturnsTheDayIntervals(DayOfWeek day)
     {
         // Arrange
         var expected = Enumerable.Repeat(0.5m, UsageProfile.IntervalsPerDay).ToArray();
@@ -27,7 +27,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_WithNullDictionary_ThrowsArgumentNullException()
+    public void Constructor_NullDictionary_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = new UsageProfile(null!);
@@ -37,7 +37,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_WithMissingDay_ThrowsArgumentException()
+    public void Constructor_MissingDay_ThrowsArgumentException()
     {
         // Arrange
         var days = CreateDays(1m);
@@ -53,7 +53,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_WithNullDayIntervals_ThrowsArgumentNullException()
+    public void Constructor_NullDayIntervals_ThrowsArgumentNullException()
     {
         // Arrange
         var days = CreateDays(1m);
@@ -70,7 +70,7 @@ public sealed class UsageProfileTests
     [Theory]
     [InlineData(47)]
     [InlineData(49)]
-    public void Constructor_WithIntervalCountOtherThan48_ThrowsArgumentException(int count)
+    public void Constructor_IntervalCountOtherThan48_ThrowsArgumentException(int count)
     {
         // Arrange
         var days = CreateDays(1m);
@@ -87,7 +87,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_WithNegativeInterval_ThrowsArgumentException()
+    public void Constructor_NegativeInterval_ThrowsArgumentException()
     {
         // Arrange
         var days = CreateDays(1m);
@@ -106,7 +106,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_WithZeroIntervals_AcceptsTheBoundary()
+    public void Constructor_ZeroIntervals_AcceptsTheBoundary()
     {
         // Act
         var profile = new UsageProfile(CreateDays(0m));

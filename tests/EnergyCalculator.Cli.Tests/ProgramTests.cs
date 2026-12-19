@@ -7,7 +7,7 @@ public sealed class ProgramTests
 {
     // Why use debug-output here: the entry-point test redirects both console writers in try/finally and restores them, asserting the exact help output.
     [Fact]
-    public void Main_WithHelp_WritesHelpAndReturnsZero()
+    public void Main_Help_PrintsHelpText()
     {
         // Arrange
         var originalOut = Console.Out;

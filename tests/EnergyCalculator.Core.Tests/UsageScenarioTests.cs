@@ -5,7 +5,7 @@ namespace EnergyCalculator.Core.Tests;
 public sealed class UsageScenarioTests
 {
     [Fact]
-    public void Constructor_WithValidValues_StoresTheScenario()
+    public void Constructor_ValidValues_StoresTheScenario()
     {
         // Arrange
         var profile = new UsageProfile(ValidDays());
@@ -19,7 +19,7 @@ public sealed class UsageScenarioTests
     }
 
     [Fact]
-    public void Constructor_WithNullName_ThrowsArgumentNullException()
+    public void Constructor_NullName_ThrowsArgumentNullException()
     {
         // Arrange
         var profile = new UsageProfile(ValidDays());
@@ -36,7 +36,7 @@ public sealed class UsageScenarioTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("\t")]
-    public void Constructor_WithMissingName_ThrowsArgumentException(string name)
+    public void Constructor_MissingName_ThrowsArgumentException(string name)
     {
         // Arrange
         var profile = new UsageProfile(ValidDays());
@@ -49,7 +49,7 @@ public sealed class UsageScenarioTests
     }
 
     [Fact]
-    public void Constructor_WithNullProfile_ThrowsArgumentNullException()
+    public void Constructor_NullProfile_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = new UsageScenario("Average week", null!);

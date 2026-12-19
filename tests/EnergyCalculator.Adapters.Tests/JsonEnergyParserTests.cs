@@ -6,7 +6,7 @@ namespace EnergyCalculator.Adapters.Tests;
 public sealed class JsonEnergyParserTests
 {
     [Fact]
-    public void ParseUsage_WithArrayOfScenarios_ReturnsNamedProfilesInOrder()
+    public void ParseUsage_ArrayOfScenarios_ReturnsNamedProfilesInOrder()
     {
         // Arrange
         var json = BuildUsageJson(("Low", 0.25m), ("High", 0.5m));
@@ -23,7 +23,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithNullJson_ThrowsArgumentNullException()
+    public void ParseUsage_NullJson_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage(null!);
@@ -33,7 +33,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithMalformedJson_ThrowsFormatException()
+    public void ParseUsage_MalformedJson_ThrowsFormatException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage("{");
@@ -43,7 +43,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithNullRoot_ThrowsFormatException()
+    public void ParseUsage_NullRoot_ThrowsFormatException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage("null");
@@ -53,7 +53,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithEmptyArray_ThrowsFormatException()
+    public void ParseUsage_EmptyArray_ThrowsFormatException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage("[]");
@@ -63,7 +63,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithNullScenarioEntry_ThrowsFormatException()
+    public void ParseUsage_NullScenarioEntry_ThrowsFormatException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage("[null]");
@@ -73,7 +73,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithMissingName_ThrowsFormatException()
+    public void ParseUsage_MissingName_ThrowsFormatException()
     {
         // Arrange
         var json = $$"""[{"days":{{CreateDayMap(1m)}}}]""";
@@ -86,7 +86,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithMissingDays_ThrowsFormatException()
+    public void ParseUsage_MissingDays_ThrowsFormatException()
     {
         // Arrange
         const string json = """[{"name":"Broken"}]""";
@@ -99,7 +99,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithUnknownDay_ThrowsFormatException()
+    public void ParseUsage_UnknownDay_ThrowsFormatException()
     {
         // Arrange
         const string json = """[{"name":"Broken","days":{"Funday":[]}}]""";
@@ -112,7 +112,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithDuplicateDayIgnoringCase_ThrowsFormatException()
+    public void ParseUsage_DuplicateDayIgnoringCase_ThrowsFormatException()
     {
         // Arrange
         var monday = string.Join(",", Enumerable.Repeat("1", UsageProfile.IntervalsPerDay));
@@ -126,7 +126,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithNullDayArray_ThrowsFormatException()
+    public void ParseUsage_NullDayArray_ThrowsFormatException()
     {
         // Arrange
         const string json = """[{"name":"Broken","days":{"Monday":null}}]""";
@@ -141,7 +141,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseUsage_WithMissingDay_ThrowsArgumentException()
+    public void ParseUsage_MissingDay_ThrowsArgumentException()
     {
         // Arrange
         const string json = """[{"name":"Broken","days":{}}]""";
@@ -154,7 +154,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithFlatAndHalfHourlyProviders_ReturnsTariffsInOrder()
+    public void ParseProviders_MixedRateShapes_ReturnsTariffsInOrder()
     {
         // Arrange
         var json = $$"""
@@ -187,7 +187,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithNullJson_ThrowsArgumentNullException()
+    public void ParseProviders_NullJson_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseProviders(null!);
@@ -197,7 +197,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithMalformedJson_ThrowsFormatException()
+    public void ParseProviders_MalformedJson_ThrowsFormatException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseProviders("{");
@@ -210,7 +210,7 @@ public sealed class JsonEnergyParserTests
     [Theory]
     [InlineData("null")]
     [InlineData("{}")]
-    public void ParseProviders_WithMissingProvidersArray_ThrowsFormatException(string json)
+    public void ParseProviders_MissingProvidersArray_ThrowsFormatException(string json)
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseProviders(json);
@@ -220,7 +220,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithNullProviderEntry_ThrowsFormatException()
+    public void ParseProviders_NullProviderEntry_ThrowsFormatException()
     {
         // Act
         Action act = () => _ = JsonEnergyParser.ParseProviders("""{"providers":[null]}""");
@@ -230,7 +230,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithMissingName_ThrowsFormatException()
+    public void ParseProviders_MissingName_ThrowsFormatException()
     {
         // Arrange
         const string json = """{"providers":[{"standingChargePencePerDay":1,"unitRatePencePerKwh":2}]}""";
@@ -243,7 +243,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithMissingStandingCharge_ThrowsFormatException()
+    public void ParseProviders_MissingStandingCharge_ThrowsFormatException()
     {
         // Arrange
         const string json = """{"providers":[{"name":"Broken","unitRatePencePerKwh":2}]}""";
@@ -259,7 +259,7 @@ public sealed class JsonEnergyParserTests
     [Theory]
     [InlineData("""{"name":"Broken","standingChargePencePerDay":1}""")]
     [InlineData("""{"name":"Broken","standingChargePencePerDay":1,"unitRatePencePerKwh":2,"halfHourlyPencePerKwh":{}}""")]
-    public void ParseProviders_WithWrongRateShape_ThrowsFormatException(string providerJson)
+    public void ParseProviders_WrongRateShape_ThrowsFormatException(string providerJson)
     {
         // Arrange
         var json = $$"""{"providers":[{{providerJson}}]}""";
@@ -272,7 +272,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithUnknownHalfHourlyDay_ThrowsFormatException()
+    public void ParseProviders_UnknownHalfHourlyDay_ThrowsFormatException()
     {
         // Arrange
         const string json = """{"providers":[{"name":"Broken","standingChargePencePerDay":1,"halfHourlyPencePerKwh":{"Funday":[]}}]}""";
@@ -285,7 +285,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithNegativeUnitRate_ThrowsArgumentOutOfRangeException()
+    public void ParseProviders_NegativeUnitRate_ThrowsArgumentOutOfRangeException()
     {
         // Arrange
         const string json = """{"providers":[{"name":"Broken","standingChargePencePerDay":1,"unitRatePencePerKwh":-0.01}]}""";
@@ -298,7 +298,7 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
-    public void ParseProviders_WithNoProviders_ReturnsEmptyList()
+    public void ParseProviders_NoProviders_ReturnsEmptyList()
     {
         // Act
         var providers = JsonEnergyParser.ParseProviders("""{"providers":[]}""");

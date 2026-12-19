@@ -36,7 +36,7 @@ public sealed class CliApplicationTests
         """;
 
     [Fact]
-    public void Run_WithTableFormat_WritesBreakdownAndReturnsZero()
+    public void Run_TableFormat_SucceedsWithBreakdown()
     {
         // Arrange
         using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -62,7 +62,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithJsonFormat_WritesJsonBreakdownAndReturnsZero()
+    public void Run_JsonFormat_SucceedsWithJsonBreakdown()
     {
         // Arrange
         using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -92,7 +92,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithoutYear_UsesClockYear()
+    public void Run_MissingYear_UsesClockYear()
     {
         // Arrange
         using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -113,7 +113,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithHelp_WritesHelpToStdoutAndReturnsZero()
+    public void Run_Help_PrintsHelpToStdout()
     {
         // Arrange
         using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -130,7 +130,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithInvalidArguments_WritesErrorAndHelpToStderrAndReturnsOne()
+    public void Run_InvalidArguments_ReportsUsageError()
     {
         // Arrange
         using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -153,7 +153,7 @@ public sealed class CliApplicationTests
     [InlineData("unauthorized")]
     [InlineData("format")]
     [InlineData("argument")]
-    public void Run_WhenReadingOrParsingFails_WritesErrorToStderrAndReturnsOne(string failure)
+    public void Run_InputFailure_ReportsErrorToStderr(string failure)
     {
         // Arrange
         using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -181,6 +181,32 @@ public sealed class CliApplicationTests
         exitCode.ShouldBe(1);
         stdout.ToString().ShouldBeEmpty();
         stderr.ToString().ShouldStartWith("energy-calculator: ");
+    }
+
+    // Why not use property here: each Run parameter is a distinct null-guard boundary.
+    [Theory]
+    [InlineData("args")]
+    [InlineData("readFile")]
+    [InlineData("stdout")]
+    [InlineData("stderr")]
+    [InlineData("clock")]
+    public void Run_NullArgument_ThrowsArgumentNullException(string parameterName)
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture);
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture);
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        Action act = parameterName switch
+        {
+            "args" => () => CliApplication.Run(null!, ReadConfig, stdout, stderr, clock),
+            "readFile" => () => CliApplication.Run([], null!, stdout, stderr, clock),
+            "stdout" => () => CliApplication.Run([], ReadConfig, null!, stderr, clock),
+            "stderr" => () => CliApplication.Run([], ReadConfig, stdout, null!, clock),
+            _ => () => CliApplication.Run([], ReadConfig, stdout, stderr, null!),
+        };
+
+        // Act & Assert
+        act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe(parameterName);
     }
 
     private static string ReadConfig(string path) =>

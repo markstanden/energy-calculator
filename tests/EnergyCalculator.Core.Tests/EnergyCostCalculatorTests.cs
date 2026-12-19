@@ -22,7 +22,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_ForJanuary_UsesStandingChargeAndUnitRate()
+    public void Compare_ForJanuary_ReturnsExpectedMonthlyCost()
     {
         // Act
         var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], 2026);
@@ -57,7 +57,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithMultipleProviders_ReturnsEachProviderInInputOrder()
+    public void Compare_MultipleProviders_ReturnsEachProviderInInputOrder()
     {
         // Arrange
         var providers = new ProviderTariff[]
@@ -76,7 +76,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithHalfHourlyRates_ChargesEachSlotRate()
+    public void Compare_HalfHourlyRates_ChargesEachSlotRate()
     {
         // Arrange
         var usageDays = CreateUsageDays(0m);
@@ -92,7 +92,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithHalfHourlyRates_SumsAnnualUsageCost()
+    public void Compare_HalfHourlyRates_SumsAnnualUsageCost()
     {
         // Arrange
         var usageDays = CreateUsageDays(0m);
@@ -107,7 +107,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithFractionalUsagePence_RoundsHalfAwayFromZero()
+    public void Compare_FractionalUsagePence_RoundsHalfAwayFromZero()
     {
         // Arrange
         var usage = CreateUsageDays(0m);
@@ -122,7 +122,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithFractionalStandingPence_RoundsHalfAwayFromZero()
+    public void Compare_FractionalStandingPence_RoundsHalfAwayFromZero()
     {
         // Arrange
         var tariff = new ProviderTariff("Rounding", 0.15m, 0m);
@@ -135,7 +135,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithNullUsage_ThrowsArgumentNullException()
+    public void Compare_NullUsage_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.Compare(null!, [StandardTariff], 2026);
@@ -145,7 +145,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithNullProviders_ThrowsArgumentNullException()
+    public void Compare_NullProviders_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), null!, 2026);
@@ -155,7 +155,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithNoProviders_ThrowsArgumentException()
+    public void Compare_NoProviders_ThrowsArgumentException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [], 2026);
@@ -167,7 +167,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithNullProviderEntry_ThrowsArgumentNullException()
+    public void Compare_NullProviderEntry_ThrowsArgumentNullException()
     {
         // Arrange
         ProviderTariff[] providers = [null!];
@@ -180,7 +180,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_WithDuplicateProviderNamesIgnoringCase_ThrowsArgumentException()
+    public void Compare_DuplicateProviderNamesIgnoringCase_ThrowsArgumentException()
     {
         // Arrange
         ProviderTariff[] providers =
@@ -202,7 +202,7 @@ public sealed class EnergyCostCalculatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(10000)]
-    public void Compare_WithYearOutOfRange_ThrowsArgumentOutOfRangeException(int year)
+    public void Compare_YearOutOfRange_ThrowsArgumentOutOfRangeException(int year)
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], year);
@@ -217,7 +217,7 @@ public sealed class EnergyCostCalculatorTests
     [Theory]
     [InlineData(1)]
     [InlineData(9999)]
-    public void Compare_WithBoundaryYear_ReturnsTwelveMonths(int year)
+    public void Compare_BoundaryYear_ReturnsTwelveMonths(int year)
     {
         // Act
         var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], year);
@@ -227,7 +227,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_WithMultipleScenarios_ReturnsComparisonsInInputOrder()
+    public void CompareScenarios_MultipleScenarios_ReturnsComparisonsInInputOrder()
     {
         // Arrange
         UsageScenario[] scenarios =
@@ -249,7 +249,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_WithNullScenarios_ThrowsArgumentNullException()
+    public void CompareScenarios_NullScenarios_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.CompareScenarios(null!, [StandardTariff], 2026);
@@ -259,7 +259,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_WithNullProviders_ThrowsArgumentNullException()
+    public void CompareScenarios_NullProviders_ThrowsArgumentNullException()
     {
         // Arrange
         UsageScenario[] scenarios = [new("Low", CreateUsage(1m))];
@@ -272,7 +272,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_WithNoScenarios_ThrowsArgumentException()
+    public void CompareScenarios_NoScenarios_ThrowsArgumentException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.CompareScenarios([], [StandardTariff], 2026);
@@ -284,7 +284,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_WithNullScenarioEntry_ThrowsArgumentNullException()
+    public void CompareScenarios_NullScenarioEntry_ThrowsArgumentNullException()
     {
         // Arrange
         UsageScenario[] scenarios = [null!];
@@ -297,7 +297,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_WithDuplicateScenarioNamesIgnoringCase_ThrowsArgumentException()
+    public void CompareScenarios_DuplicateScenarioNamesIgnoringCase_ThrowsArgumentException()
     {
         // Arrange
         UsageScenario[] scenarios =

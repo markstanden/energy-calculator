@@ -6,7 +6,7 @@ namespace EnergyCalculator.Adapters.Tests;
 public sealed class MonthlyBreakdownFormatterTests
 {
     [Fact]
-    public void FormatTable_WithSingleProvider_ReturnsExpectedLines()
+    public void FormatTable_SingleProvider_ReturnsExpectedLines()
     {
         // Arrange
         var report = SampleReport();
@@ -28,7 +28,7 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatTable_WithTwoScenariosAndProviders_SeparatesSections()
+    public void FormatTable_TwoScenarios_SeparatesSections()
     {
         // Arrange
         var report = new EnergyScenariosReport(2026,
@@ -75,7 +75,7 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatTable_WithTwoProvidersInOneScenario_SeparatesProviderSections()
+    public void FormatTable_TwoProvidersInOneScenario_SeparatesProviderSections()
     {
         // Arrange
         var report = new EnergyScenariosReport(2026,
@@ -104,7 +104,7 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatTable_WithNullReport_ThrowsArgumentNullException()
+    public void FormatTable_NullReport_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = MonthlyBreakdownFormatter.FormatTable(null!);
@@ -114,7 +114,7 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatJson_WithSampleReport_ReturnsCamelCaseBreakdown()
+    public void FormatJson_SampleReport_ReturnsCamelCaseBreakdown()
     {
         // Arrange
         var report = SampleReport();
@@ -140,7 +140,7 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatJson_WithNullReport_ThrowsArgumentNullException()
+    public void FormatJson_NullReport_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = MonthlyBreakdownFormatter.FormatJson(null!);
