@@ -64,7 +64,8 @@ internal static class CliApplication
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
             or ArgumentException
-            or FormatException)
+            or FormatException
+            or OverflowException)
         {
             stderr.WriteLine($"energy-calculator: {exception.Message}");
             return 1;

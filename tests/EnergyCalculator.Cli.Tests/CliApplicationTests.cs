@@ -209,6 +209,31 @@ public sealed class CliApplicationTests
         act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe(parameterName);
     }
 
+    [Fact]
+    public void Run_OverflowingCharge_ReportsErrorToStderr()
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        string readFile(string path) => path == "usage.json"
+            ? UsageJson
+            : ProvidersJson.Replace("50", "79228162514264337593543950335", StringComparison.Ordinal);
+
+        // Act
+        var exitCode = CliApplication.Run(
+            ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
+            readFile,
+            stdout,
+            stderr,
+            clock);
+
+        // Assert
+        exitCode.ShouldBe(1);
+        stdout.ToString().ShouldBeEmpty();
+        stderr.ToString().ShouldStartWith("energy-calculator: ");
+    }
+
     private static string ReadConfig(string path) =>
         path == "usage.json" ? UsageJson : ProvidersJson;
 
