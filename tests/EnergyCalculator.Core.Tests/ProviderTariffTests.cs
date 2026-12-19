@@ -5,7 +5,7 @@ namespace EnergyCalculator.Core.Tests;
 public sealed class ProviderTariffTests
 {
     [Fact]
-    public void Constructor_WithValidValues_StoresTheTariff()
+    public void Constructor_ValidValues_StoresTheTariff()
     {
         // Act
         var tariff = new ProviderTariff("Example Fixed", 53.25m, 24.5m);
@@ -14,10 +14,11 @@ public sealed class ProviderTariffTests
         tariff.Name.ShouldBe("Example Fixed");
         tariff.StandingChargePencePerDay.ShouldBe(53.25m);
         tariff.UnitRatePencePerKwh.ShouldBe(24.5m);
+        tariff.HalfHourlyPencePerKwhByDay.ShouldBeNull();
     }
 
     [Fact]
-    public void Constructor_WithNullName_ThrowsArgumentNullException()
+    public void Constructor_NullName_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = new ProviderTariff(null!, 1m, 2m);
@@ -31,7 +32,7 @@ public sealed class ProviderTariffTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("\t")]
-    public void Constructor_WithMissingName_ThrowsArgumentException(string name)
+    public void Constructor_MissingName_ThrowsArgumentException(string name)
     {
         // Act
         Action act = () => _ = new ProviderTariff(name, 1m, 2m);
@@ -41,7 +42,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithNegativeStandingCharge_ThrowsArgumentOutOfRangeException()
+    public void Constructor_NegativeStandingCharge_ThrowsArgumentOutOfRangeException()
     {
         // Act
         Action act = () => _ = new ProviderTariff("Example", -0.01m, 2m);
@@ -53,7 +54,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithNegativeUnitRate_ThrowsArgumentOutOfRangeException()
+    public void Constructor_NegativeUnitRate_ThrowsArgumentOutOfRangeException()
     {
         // Act
         Action act = () => _ = new ProviderTariff("Example", 1m, -0.01m);
@@ -65,7 +66,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithZeroCharges_AcceptsTheBoundary()
+    public void Constructor_ZeroCharges_AcceptsTheBoundary()
     {
         // Act
         var tariff = new ProviderTariff("Free", 0m, 0m);
@@ -76,7 +77,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithHalfHourlyRates_StoresTheRateSchedule()
+    public void Constructor_HalfHourlyRates_StoresTheRateSchedule()
     {
         // Arrange
         var rates = ValidHalfHourlyRates(12.5m);
@@ -93,7 +94,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithNullHalfHourlyRates_ThrowsArgumentNullException()
+    public void Constructor_NullHalfHourlyRates_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = new ProviderTariff(
@@ -106,7 +107,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithHalfHourlyRatesMissingDay_ThrowsArgumentException()
+    public void Constructor_HalfHourlyRatesMissingDay_ThrowsArgumentException()
     {
         // Arrange
         var rates = ValidHalfHourlyRates(1m);
@@ -122,7 +123,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithNullDayRates_ThrowsArgumentNullException()
+    public void Constructor_NullDayRates_ThrowsArgumentNullException()
     {
         // Arrange
         var rates = ValidHalfHourlyRates(1m);
@@ -139,7 +140,7 @@ public sealed class ProviderTariffTests
     [Theory]
     [InlineData(47)]
     [InlineData(49)]
-    public void Constructor_WithHalfHourlyRateCountOtherThan48_ThrowsArgumentException(int count)
+    public void Constructor_HalfHourlyRateCountOtherThan48_ThrowsArgumentException(int count)
     {
         // Arrange
         var rates = ValidHalfHourlyRates(1m);
@@ -156,7 +157,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_WithNegativeHalfHourlyRate_ThrowsArgumentException()
+    public void Constructor_NegativeHalfHourlyRate_ThrowsArgumentException()
     {
         // Arrange
         var rates = ValidHalfHourlyRates(1m);
@@ -172,6 +173,21 @@ public sealed class ProviderTariffTests
         exception.ParamName.ShouldBe("halfHourlyPencePerKwhByDay");
         exception.Message.ShouldContain("Monday");
         exception.Message.ShouldContain("negative");
+    }
+
+    [Fact]
+    public void HalfHourlyPencePerKwhByDay_ReturnedView_CannotBeMutated()
+    {
+        // Arrange
+        var tariff = new ProviderTariff("Half-hourly", 50m, ValidHalfHourlyRates(1m));
+        var view = tariff.HalfHourlyPencePerKwhByDay!;
+
+        // Act
+        Action act = () => ((IDictionary<DayOfWeek, IReadOnlyList<decimal>>)view)[DayOfWeek.Monday] =
+            Enumerable.Repeat(2m, UsageProfile.IntervalsPerDay).ToArray();
+
+        // Assert
+        act.ShouldThrow<NotSupportedException>();
     }
 
     private static Dictionary<DayOfWeek, IReadOnlyList<decimal>> ValidHalfHourlyRates(decimal rate)
