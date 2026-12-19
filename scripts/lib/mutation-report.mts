@@ -17,6 +17,7 @@ import { joinPath } from "../core/paths.mts";
 const CORE_REPORT = ".mutation-testing/core/reports/mutation-report.json";
 const ADAPTERS_REPORT =
     ".mutation-testing/adapters/reports/mutation-report.json";
+const CLI_REPORT = ".mutation-testing/cli/reports/mutation-report.json";
 const SCRIPTS_REPORT = ".mutation-testing/scripts-report.json";
 const BASELINE_REPORT = "tools/mutation/BASELINE.md";
 
@@ -35,6 +36,7 @@ function run(root: string): number {
         const markdown = renderMutationBaseline({
             core: readReport(root, CORE_REPORT),
             adapters: readReport(root, ADAPTERS_REPORT),
+            cli: readReport(root, CLI_REPORT),
             scripts: readReport(root, SCRIPTS_REPORT),
         });
         writeTextFile(joinPath(root, BASELINE_REPORT), markdown);

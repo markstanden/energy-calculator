@@ -46,7 +46,7 @@ scenarios are placeholders, not real household data.
 `providers.json` is an object with a `providers` array. A provider carries a
 non-negative daily standing charge in pence and exactly one rate shape either a
 flat pence-per-kWh unit rate or a `halfHourlyPencePerKwh` map of 48 pence-per-kWh
-rates for each weekday:
+rates for each weekday (the snippet below is truncated for brevity):
 
 ```json
 {

@@ -35,6 +35,9 @@ test("renderMutationBaseline_MixedReports_RendersCountsScoresAndModuleTable", ()
                 "RuntimeError",
             ),
         }),
+        cli: report({
+            "src/Cli/Program.cs": mutants("Killed", "Survived"),
+        }),
         scripts: report(
             {
                 "scripts/core/clean.mts": mutants("Survived"),
@@ -70,6 +73,7 @@ test("renderMutationBaseline_MixedReports_RendersCountsScoresAndModuleTable", ()
             "| -------- | ------: | ------: | -----: | -----: | -------: | ------: | ----------: | -----: | -----: |",
             "| Core     |       2 |       1 |      1 |      1 |        0 |       0 |           0 |      0 | 100.00 |",
             "| Adapters |       5 |       0 |      5 |      1 |        1 |       1 |           1 |      1 |  50.00 |",
+            "| Cli      |       2 |       0 |      2 |      1 |        1 |       0 |           0 |      0 |  50.00 |",
             "",
             "Ignored mutants are skipped before the test run; errors are excluded from",
             "the score.",
@@ -100,6 +104,7 @@ test("renderMutationBaseline_UnsortedReportPaths_SortsGroupsAndModulesAlphabetic
     const reports: MutationBaselineReports = {
         core: report({}),
         adapters: report({}),
+        cli: report({}),
         scripts: report({
             "scripts/core/zeta.mts": mutants("Killed"),
             "scripts/core/alpha.mts": mutants("Killed"),
@@ -137,6 +142,7 @@ test("renderMutationBaseline_PrefixDivergentGroups_SortsGroupNamesLexically", ()
     const reports: MutationBaselineReports = {
         core: report({}),
         adapters: report({}),
+        cli: report({}),
         scripts: report({
             "scripts/core/a.mts": mutants("Killed"),
             "scripts/core-extra/b.mts": mutants("Killed"),
@@ -164,6 +170,7 @@ test("renderMutationBaseline_OnlyIgnoredMutants_RendersZeroScore", () => {
     const reports: MutationBaselineReports = {
         core: ignored,
         adapters: report({}),
+        cli: report({}),
         scripts: report({}),
     };
 

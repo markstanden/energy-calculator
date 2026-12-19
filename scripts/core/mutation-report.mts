@@ -48,6 +48,8 @@ export interface MutationBaselineReports {
     readonly core: MutationReport;
     /** Adapters .NET audit report. */
     readonly adapters: MutationReport;
+    /** CLI .NET audit report. */
+    readonly cli: MutationReport;
     /** Script tooling audit report. */
     readonly scripts: MutationReport;
 }
@@ -189,7 +191,7 @@ function moduleLabel(path: string): string {
 /**
  * Render the committed mutation baseline from the generated Stryker reports.
  *
- * @param reports The core, adapters and script audit reports.
+ * @param reports The core, adapters, CLI and script audit reports.
  * @returns Public-safe Markdown for `tools/mutation/BASELINE.md`.
  */
 export function renderMutationBaseline(
@@ -197,11 +199,13 @@ export function renderMutationBaseline(
 ): string {
     const core = summariseReport(reports.core);
     const adapters = summariseReport(reports.adapters);
+    const cli = summariseReport(reports.cli);
     const scripts = summariseReport(reports.scripts);
 
     const dotnetRows = [
         ["Core", ...summaryCells(core)],
         ["Adapters", ...summaryCells(adapters)],
+        ["Cli", ...summaryCells(cli)],
     ];
     const dotnetTable = renderTable(
         [
