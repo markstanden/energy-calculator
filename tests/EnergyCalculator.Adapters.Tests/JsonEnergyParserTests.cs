@@ -126,6 +126,24 @@ public sealed class JsonEnergyParserTests
     }
 
     [Fact]
+    public void ParseUsage_DuplicateExactDay_ThrowsFormatException()
+    {
+        // Arrange
+        var extraMonday = string.Join(",", Enumerable.Repeat("2", UsageProfile.IntervalsPerDay));
+        var dayMap = CreateDayMap(1m);
+        var days = dayMap.Insert(
+            dayMap.Length - 1,
+            $",\"Monday\":[{extraMonday}]");
+        var json = $$"""[{"name":"Broken","days":{{days}}}]""";
+
+        // Act
+        Action act = () => _ = JsonEnergyParser.ParseUsage(json);
+
+        // Assert
+        act.ShouldThrow<FormatException>();
+    }
+
+    [Fact]
     public void ParseUsage_NullDayArray_ThrowsFormatException()
     {
         // Arrange
@@ -269,6 +287,24 @@ public sealed class JsonEnergyParserTests
 
         // Assert
         act.ShouldThrow<FormatException>().Message.ShouldContain("exactly one");
+    }
+
+    [Fact]
+    public void ParseProviders_DuplicateExactHalfHourlyDay_ThrowsFormatException()
+    {
+        // Arrange
+        var extraMonday = string.Join(",", Enumerable.Repeat("2", UsageProfile.IntervalsPerDay));
+        var dayMap = CreateDayMap(1m);
+        var days = dayMap.Insert(
+            dayMap.Length - 1,
+            $",\"Monday\":[{extraMonday}]");
+        var json = $$"""{"providers":[{"name":"Broken","standingChargePencePerDay":1,"halfHourlyPencePerKwh":{{days}}}]}""";
+
+        // Act
+        Action act = () => _ = JsonEnergyParser.ParseProviders(json);
+
+        // Assert
+        act.ShouldThrow<FormatException>();
     }
 
     [Fact]
