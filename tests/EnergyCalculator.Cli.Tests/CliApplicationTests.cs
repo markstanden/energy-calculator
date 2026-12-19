@@ -1,0 +1,193 @@
+using System.Globalization;
+using System.Text.Json;
+using EnergyCalculator.Cli;
+
+namespace EnergyCalculator.Cli.Tests;
+
+public sealed class CliApplicationTests
+{
+    private const string UsageJson =
+        """
+        [{
+          "name": "Average week",
+          "days": {
+            "Monday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            "Tuesday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            "Wednesday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            "Thursday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            "Friday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            "Saturday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            "Sunday": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+          }
+        }]
+        """;
+
+    private const string ProvidersJson =
+        """
+        {
+          "providers": [
+            {
+              "name": "Example Flat",
+              "standingChargePencePerDay": 50,
+              "unitRatePencePerKwh": 10
+            }
+          ]
+        }
+        """;
+
+    [Fact]
+    public void Run_WithTableFormat_WritesBreakdownAndReturnsZero()
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+
+        // Act
+        var exitCode = CliApplication.Run(
+            ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
+            ReadConfig,
+            stdout,
+            stderr,
+            clock);
+
+        // Assert
+        exitCode.ShouldBe(0);
+        stderr.ToString().ShouldBeEmpty();
+        stdout.ToString().ShouldContain("Monthly breakdown for 2026 (GBP)");
+        stdout.ToString().ShouldContain("Scenario: Average week");
+        stdout.ToString().ShouldContain("Provider: Example Flat");
+        stdout.ToString().ShouldContain(
+            "January | 31 | 1488.00 | 15.50 | 148.80 | 164.30\n");
+    }
+
+    [Fact]
+    public void Run_WithJsonFormat_WritesJsonBreakdownAndReturnsZero()
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+
+        // Act
+        var exitCode = CliApplication.Run(
+            [
+                "--usage", "usage.json",
+                "--providers", "providers.json",
+                "--year", "2026",
+                "--format", "json",
+            ],
+            ReadConfig,
+            stdout,
+            stderr,
+            clock);
+
+        // Assert
+        exitCode.ShouldBe(0);
+        stderr.ToString().ShouldBeEmpty();
+        using var document = JsonDocument.Parse(stdout.ToString());
+        document.RootElement.GetProperty("year").GetInt32().ShouldBe(2026);
+        document.RootElement.GetProperty("scenarios")[0]
+            .GetProperty("scenarioName").GetString().ShouldBe("Average week");
+    }
+
+    [Fact]
+    public void Run_WithoutYear_UsesClockYear()
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+
+        // Act
+        var exitCode = CliApplication.Run(
+            ["--usage", "usage.json", "--providers", "providers.json"],
+            ReadConfig,
+            stdout,
+            stderr,
+            clock);
+
+        // Assert
+        exitCode.ShouldBe(0);
+        stdout.ToString().ShouldContain("Monthly breakdown for 2031 (GBP)");
+    }
+
+    [Fact]
+    public void Run_WithHelp_WritesHelpToStdoutAndReturnsZero()
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+
+        // Act
+        var exitCode = CliApplication.Run(["--help"], ReadConfig, stdout, stderr, clock);
+
+        // Assert
+        exitCode.ShouldBe(0);
+        stdout.ToString().ShouldBe(CliArgumentsParser.HelpText + "\n");
+        stderr.ToString().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Run_WithInvalidArguments_WritesErrorAndHelpToStderrAndReturnsOne()
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+
+        // Act
+        var exitCode = CliApplication.Run(["--bogus"], ReadConfig, stdout, stderr, clock);
+
+        // Assert
+        exitCode.ShouldBe(1);
+        stdout.ToString().ShouldBeEmpty();
+        stderr.ToString().ShouldContain("Unknown argument '--bogus'.\n");
+        stderr.ToString().ShouldContain(CliArgumentsParser.HelpText);
+    }
+
+    // Why not use property here: each caught effect failure is a distinct fixed exception boundary.
+    [Theory]
+    [InlineData("io")]
+    [InlineData("unauthorized")]
+    [InlineData("format")]
+    [InlineData("argument")]
+    public void Run_WhenReadingOrParsingFails_WritesErrorToStderrAndReturnsOne(string failure)
+    {
+        // Arrange
+        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        Func<string, string> readFile = failure switch
+        {
+            "io" => _ => throw new IOException("disk gone"),
+            "unauthorized" => _ => throw new UnauthorizedAccessException("denied"),
+            "format" => _ => "not json",
+            _ => path => path == "usage.json"
+                ? UsageJson
+                : ProvidersJson.Replace("10", "-1", StringComparison.Ordinal),
+        };
+
+        // Act
+        var exitCode = CliApplication.Run(
+            ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
+            readFile,
+            stdout,
+            stderr,
+            clock);
+
+        // Assert
+        exitCode.ShouldBe(1);
+        stdout.ToString().ShouldBeEmpty();
+        stderr.ToString().ShouldStartWith("energy-calculator: ");
+    }
+
+    private static string ReadConfig(string path) =>
+        path == "usage.json" ? UsageJson : ProvidersJson;
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+}

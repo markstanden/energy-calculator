@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnergyCalculator.Core\EnergyCalculator.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EnergyCalculator.Adapters/EnergyCalculator.Adapters.csproj" />
+    <Project Path="src/EnergyCalculator.Cli/EnergyCalculator.Cli.csproj" />
+    <Project Path="src/EnergyCalculator.Core/EnergyCalculator.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnergyCalculator.Adapters.Tests/EnergyCalculator.Adapters.Tests.csproj" />
+    <Project Path="tests/EnergyCalculator.Architecture.Tests/EnergyCalculator.Architecture.Tests.csproj" />
+    <Project Path="tests/EnergyCalculator.Cli.Tests/EnergyCalculator.Cli.Tests.csproj" />
+    <Project Path="tests/EnergyCalculator.Core.Tests/EnergyCalculator.Core.Tests.csproj" />
+  </Folder>
+</Solution>

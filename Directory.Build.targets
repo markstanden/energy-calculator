@@ -1,0 +1,24 @@
+<!-- xml -->
+<Project>
+    <PropertyGroup>
+        <Deterministic>true</Deterministic>
+    </PropertyGroup>
+
+
+    <!-- Production projects ban ambient clock and randomness so the contract is
+         enforced at compile time, not review. -->
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'EnergyCalculator.Core' or '$(MSBuildProjectName)' == 'EnergyCalculator.Adapters' or '$(MSBuildProjectName)' == 'EnergyCalculator.Cli'">
+        <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    </ItemGroup>
+
+    <ItemGroup Label="Internals Visible To Tests">
+        <InternalsVisibleTo Include="$(AssemblyName).Tests"/>
+    </ItemGroup>
+
+    <!-- Run manually: dotnet msbuild -t:VerifyFormat -->
+    <Target Name="VerifyFormat">
+        <Exec Command="&quot;$(MSBuildThisFileDirectory)scripts/dotnet-format.sh&quot;"
+              WorkingDirectory="$(MSBuildThisFileDirectory)" />
+    </Target>
+</Project>

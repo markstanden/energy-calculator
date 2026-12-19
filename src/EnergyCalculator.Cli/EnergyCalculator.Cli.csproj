@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnergyCalculator.Core\EnergyCalculator.Core.csproj" />
+    <ProjectReference Include="..\EnergyCalculator.Adapters\EnergyCalculator.Adapters.csproj" />
+  </ItemGroup>
+
+</Project>
