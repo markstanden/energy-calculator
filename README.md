@@ -25,7 +25,7 @@ data; both local names are gitignored.
 
 `usage.json` is a JSON array of named usage scenarios. Each scenario's `days`
 object maps `Monday` through `Sunday` to 48 non-negative average kWh values per
-half-hour interval:
+half-hour interval (the snippet below is truncated for brevity):
 
 ```json
 [
@@ -33,7 +33,7 @@ half-hour interval:
         "name": "Average week",
         "days": {
             "Monday": [0.25, 0.25, 0.25],
-            "Tuesday": []
+            "Tuesday": [0.25, 0.25, 0.25]
         }
     }
 ]
