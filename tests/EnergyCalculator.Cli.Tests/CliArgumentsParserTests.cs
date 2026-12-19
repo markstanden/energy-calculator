@@ -113,6 +113,21 @@ public sealed class CliArgumentsParserTests
         result.Error.ShouldBe("Year must be an integer between 1 and 9999.");
     }
 
+    // Why not use property here: 1 and 9999 are the fixed valid year boundaries.
+    [Theory]
+    [InlineData("1", 1)]
+    [InlineData("9999", 9999)]
+    public void Parse_BoundaryYear_ReturnsArguments(string yearText, int expectedYear)
+    {
+        // Act
+        var result = CliArgumentsParser.Parse(
+            ["--usage", "usage.json", "--providers", "providers.json", "--year", yearText]);
+
+        // Assert
+        result.Error.ShouldBeNull();
+        result.Arguments!.Year.ShouldBe(expectedYear);
+    }
+
     [Fact]
     public void Parse_InvalidFormat_ReturnsError()
     {

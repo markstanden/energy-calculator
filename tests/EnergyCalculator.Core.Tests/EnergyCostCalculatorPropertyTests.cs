@@ -15,7 +15,8 @@ namespace EnergyCalculator.Core.Tests;
 public sealed class EnergyCostCalculatorPropertyTests
 {
     /// <summary>
-    /// For any valid usage profile, tariff list and year, the comparison has
+    /// For any usage profile of hundredth-kWh intervals, unique-named tariff
+    /// list with hundredth-pence charges, and year 1..9999, the comparison has
     /// twelve months per provider, each monthly total equals its standing and
     /// usage costs, and the annual totals equal the monthly sums.
     /// </summary>
@@ -48,6 +49,14 @@ public sealed class EnergyCostCalculatorPropertyTests
             "an annual total that differs from the monthly sum must fail the reconciliation clause",
             Expected: false,
             () => IsReconciled(WithAnnualTotal(RealComparison(), 999m))),
+        new MutationCase(
+            "an annual standing total that differs from the monthly sum must fail the reconciliation clause",
+            Expected: false,
+            () => IsReconciled(WithAnnualStanding(RealComparison(), 999m))),
+        new MutationCase(
+            "an annual usage total that differs from the monthly sum must fail the reconciliation clause",
+            Expected: false,
+            () => IsReconciled(WithAnnualUsage(RealComparison(), 999m))),
         new MutationCase(
             "a provider missing a month must fail the twelve-month clause",
             Expected: false,
@@ -117,6 +126,24 @@ public sealed class EnergyCostCalculatorPropertyTests
         };
     }
 
+    private static EnergyCostComparison WithAnnualStanding(EnergyCostComparison comparison, decimal total)
+    {
+        var provider = comparison.Providers[0];
+        return comparison with
+        {
+            Providers = [provider with { AnnualStandingChargePounds = total }],
+        };
+    }
+
+    private static EnergyCostComparison WithAnnualUsage(EnergyCostComparison comparison, decimal total)
+    {
+        var provider = comparison.Providers[0];
+        return comparison with
+        {
+            Providers = [provider with { AnnualUsageCostPounds = total }],
+        };
+    }
+
     private static EnergyCostComparison WithoutLastMonth(EnergyCostComparison comparison)
     {
         var provider = comparison.Providers[0];
@@ -149,9 +176,9 @@ public static class EnergyArbitraries
 {
     /// <summary>
     /// Builds valid inputs: non-negative hundredth-kWh intervals for all seven
-    /// days, one to three unique-named non-negative tariffs, and a year in
-    /// 2000..2030. Shrinks a failing case by zeroing its first positive
-    /// half-hour interval.
+    /// days, one to three unique-named non-negative hundredth-pence tariffs,
+    /// and a year in 1..9999. Shrinks a failing case by zeroing its first
+    /// positive half-hour interval.
     /// </summary>
     public static Arbitrary<EnergyCostInput> ValidInput()
     {
@@ -159,16 +186,16 @@ public static class EnergyArbitraries
         var day = Gen.ArrayOf(interval, UsageProfile.IntervalsPerDay);
         var usage = from days in Gen.ArrayOf(day, 7)
                     select CreateUsage(days);
-        var rateDayValue = Gen.Choose(0, 100).Select(pence => pence / 1m);
+        var rateDayValue = Gen.Choose(0, 10000).Select(pence => pence / 100m);
         var rateDay = Gen.ArrayOf(rateDayValue, UsageProfile.IntervalsPerDay);
-        var rate = from standing in Gen.Choose(0, 200)
-                   from flat in Gen.Choose(0, 100)
+        var rate = from standing in Gen.Choose(0, 20000)
+                   from flat in Gen.Choose(0, 10000)
                    from halfHourly in Gen.Choose(0, 1)
                    from rateDays in Gen.ArrayOf(rateDay, 7)
                    select new ProviderSpec(
                        halfHourly == 1,
-                       standing / 1m,
-                       flat / 1m,
+                       standing / 100m,
+                       flat / 100m,
                        rateDays);
         var providers = from count in Gen.Choose(1, 3)
                         from entries in Gen.ArrayOf(rate, count)
@@ -183,7 +210,7 @@ public static class EnergyArbitraries
                                     entry.StandingPence,
                                     entry.FlatPence))
                             .ToArray();
-        var input = from year in Gen.Choose(2000, 2030)
+        var input = from year in Gen.Choose(1, 9999)
                     from profile in usage
                     from tariffs in providers
                     select new EnergyCostInput(profile, tariffs, year);

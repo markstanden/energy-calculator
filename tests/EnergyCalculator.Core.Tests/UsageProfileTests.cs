@@ -116,6 +116,50 @@ public sealed class UsageProfileTests
             Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay).ToArray());
     }
 
+    [Fact]
+    public void Constructor_MutatingSourceArray_LeavesProfileUnchanged()
+    {
+        // Arrange
+        var days = CreateDays(1m);
+        var profile = new UsageProfile(days);
+
+        // Act
+        ((decimal[])days[DayOfWeek.Monday])[0] = 99m;
+
+        // Assert
+        profile.ForDay(DayOfWeek.Monday).ShouldBe(
+            Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay));
+    }
+
+    [Fact]
+    public void Constructor_ReplacingSourceDay_LeavesProfileUnchanged()
+    {
+        // Arrange
+        var days = CreateDays(1m);
+        var profile = new UsageProfile(days);
+
+        // Act
+        days[DayOfWeek.Monday] = Enumerable.Repeat(7m, UsageProfile.IntervalsPerDay).ToArray();
+
+        // Assert
+        profile.ForDay(DayOfWeek.Monday).ShouldBe(
+            Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay));
+    }
+
+    [Fact]
+    public void ForDay_ReturnedDay_CannotBeMutated()
+    {
+        // Arrange
+        var profile = new UsageProfile(CreateDays(1m));
+        var monday = profile.ForDay(DayOfWeek.Monday);
+
+        // Act
+        Action act = () => ((IList<decimal>)monday)[0] = 2m;
+
+        // Assert
+        act.ShouldThrow<NotSupportedException>();
+    }
+
     private static Dictionary<DayOfWeek, IReadOnlyList<decimal>> CreateDays(decimal intervalKwh)
     {
         var days = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();

@@ -176,6 +176,50 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
+    public void Constructor_MutatingHalfHourlySourceArray_LeavesTariffUnchanged()
+    {
+        // Arrange
+        var rates = ValidHalfHourlyRates(1m);
+        var tariff = new ProviderTariff("Half-hourly", 50m, rates);
+
+        // Act
+        ((decimal[])rates[DayOfWeek.Monday])[0] = 99m;
+
+        // Assert
+        tariff.HalfHourlyPencePerKwhByDay![DayOfWeek.Monday].ShouldBe(
+            Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay));
+    }
+
+    [Fact]
+    public void Constructor_ReplacingHalfHourlySourceDay_LeavesTariffUnchanged()
+    {
+        // Arrange
+        var rates = ValidHalfHourlyRates(1m);
+        var tariff = new ProviderTariff("Half-hourly", 50m, rates);
+
+        // Act
+        rates[DayOfWeek.Monday] = Enumerable.Repeat(7m, UsageProfile.IntervalsPerDay).ToArray();
+
+        // Assert
+        tariff.HalfHourlyPencePerKwhByDay![DayOfWeek.Monday].ShouldBe(
+            Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay));
+    }
+
+    [Fact]
+    public void HalfHourlyPencePerKwhByDay_ReturnedDayList_CannotBeMutated()
+    {
+        // Arrange
+        var tariff = new ProviderTariff("Half-hourly", 50m, ValidHalfHourlyRates(1m));
+        var monday = tariff.HalfHourlyPencePerKwhByDay![DayOfWeek.Monday];
+
+        // Act
+        Action act = () => ((IList<decimal>)monday)[0] = 2m;
+
+        // Assert
+        act.ShouldThrow<NotSupportedException>();
+    }
+
+    [Fact]
     public void HalfHourlyPencePerKwhByDay_ReturnedView_CannotBeMutated()
     {
         // Arrange

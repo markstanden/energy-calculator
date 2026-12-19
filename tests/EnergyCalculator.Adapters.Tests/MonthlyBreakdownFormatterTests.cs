@@ -100,7 +100,20 @@ public sealed class MonthlyBreakdownFormatterTests
         var result = MonthlyBreakdownFormatter.FormatTable(report);
 
         // Assert
-        result.ShouldContain("\n\nProvider: Flat B\n");
+        result.ShouldBe(
+            """
+            Monthly breakdown for 2026 (GBP)
+            Scenario: Low
+            Provider: Flat A
+            Month | Days | Total kWh | Standing charge | Usage cost | Total cost
+            January | 31 | 10.00 | 1.50 | 2.50 | 4.00
+            Annual | 31 | 10.00 | 1.50 | 2.50 | 4.00
+
+            Provider: Flat B
+            Month | Days | Total kWh | Standing charge | Usage cost | Total cost
+            January | 31 | 10.00 | 1.60 | 3.00 | 4.60
+            Annual | 31 | 10.00 | 1.60 | 3.00 | 4.60
+            """);
     }
 
     [Fact]

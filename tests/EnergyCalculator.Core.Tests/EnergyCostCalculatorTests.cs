@@ -135,6 +135,52 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
+    public void Compare_DistinctWeekdayProfiles_MapsEachWeekdayOccurrence()
+    {
+        // Arrange
+        var usageDays = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
+        var rateDays = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
+        foreach (var day in Enum.GetValues<DayOfWeek>())
+        {
+            var value = (decimal)((int)day + 1);
+            usageDays[day] = Enumerable.Repeat(value, UsageProfile.IntervalsPerDay).ToArray();
+            rateDays[day] = Enumerable.Repeat(value, UsageProfile.IntervalsPerDay).ToArray();
+        }
+
+        var tariff = new ProviderTariff("Half-hourly", 0m, rateDays);
+
+        // Act
+        var result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
+
+        // Assert
+        result.Providers.ShouldHaveSingleItem().Months[2]
+            .ShouldBe(new MonthlyCost(3, 31, 5664m, 0m, 275.52m, 275.52m));
+    }
+
+    [Fact]
+    public void Compare_FractionalComponents_RoundsBeforeSumming()
+    {
+        // Arrange
+        var usageDays = CreateUsageDays(0m);
+        foreach (var day in Enum.GetValues<DayOfWeek>())
+        {
+            usageDays[day] = [1m, .. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay - 1)];
+        }
+
+        var tariff = new ProviderTariff("Rounding", 0.15m, 0.15m);
+
+        // Act
+        var result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
+
+        // Assert
+        var provider = result.Providers.ShouldHaveSingleItem();
+        provider.Months[3].ShouldBe(new MonthlyCost(4, 30, 30m, 0.05m, 0.05m, 0.10m));
+        provider.AnnualStandingChargePounds.ShouldBe(0.59m);
+        provider.AnnualUsageCostPounds.ShouldBe(0.59m);
+        provider.AnnualTotalPounds.ShouldBe(1.18m);
+    }
+
+    [Fact]
     public void Compare_NullUsage_ThrowsArgumentNullException()
     {
         // Act
