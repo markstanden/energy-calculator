@@ -149,11 +149,11 @@ public sealed class CliApplicationTests
 
     // Why not use property here: each caught effect failure is a distinct fixed exception boundary.
     [Theory]
-    [InlineData("io")]
-    [InlineData("unauthorized")]
-    [InlineData("format")]
-    [InlineData("argument")]
-    public void Run_InputFailure_ReportsErrorToStderr(string failure)
+    [InlineData("io", "disk gone")]
+    [InlineData("unauthorized", "denied")]
+    [InlineData("format", "Usage JSON is not valid JSON.")]
+    [InlineData("argument", "must not be negative")]
+    public void Run_InputFailure_ReportsErrorToStderr(string failure, string expectedDetail)
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -181,6 +181,7 @@ public sealed class CliApplicationTests
         exitCode.ShouldBe(1);
         stdout.ToString().ShouldBeEmpty();
         stderr.ToString().ShouldStartWith("energy-calculator: ");
+        stderr.ToString().ShouldContain(expectedDetail);
     }
 
     // Why not use property here: each Run parameter is a distinct null-guard boundary.
@@ -231,7 +232,9 @@ public sealed class CliApplicationTests
         // Assert
         exitCode.ShouldBe(1);
         stdout.ToString().ShouldBeEmpty();
-        stderr.ToString().ShouldStartWith("energy-calculator: ");
+        string stderrText = stderr.ToString();
+        stderrText.ShouldStartWith("energy-calculator: ");
+        stderrText["energy-calculator: ".Length..].Trim().ShouldNotBeNullOrEmpty();
     }
 
     private static string ReadConfig(string path) =>
