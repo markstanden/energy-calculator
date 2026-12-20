@@ -14,8 +14,10 @@ to Core and rendering to Adapters.
   `internal`; tests reach them through `InternalsVisibleTo` from
   `Directory.Build.targets`.
 - **Exit contract.** `0` means success or help; `1` means an invalid argument,
-  read failure, parse failure, overflow, or calculation validation error, with
-  an `energy-calculator: …` message on standard error.
+  read failure, parse failure, overflow, or calculation validation error.
+  Argument errors print the parse error and help text on standard error; read,
+  parse, overflow and calculation errors print an `energy-calculator: …`
+  message on standard error.
 - **XML docs.** Public members of internal types still carry doc comments so
   the contract, parameters and error conditions stay readable.
 
