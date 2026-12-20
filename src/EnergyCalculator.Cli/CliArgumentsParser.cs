@@ -30,88 +30,99 @@ internal static class CliArgumentsParser
     public static CliParseResult Parse(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        string? usagePath = null;
-        string? providersPath = null;
-        int? year = null;
-        OutputFormat format = OutputFormat.Table;
-
+        ParseState state = new();
         for (int index = 0; index < args.Length; index++)
         {
-            string option = args[index];
-            switch (option)
+            CliParseResult? early = ApplyOption(args, ref index, state);
+            if (early is not null)
             {
-                case "--help":
-                case "-h":
-                    return new CliParseResult(null, true, null);
-                case "--usage":
-                    if (!TryReadValue(args, ref index, out usagePath))
-                    {
-                        return Error($"Option '{option}' requires a value.");
-                    }
-
-                    break;
-                case "--providers":
-                    if (!TryReadValue(args, ref index, out providersPath))
-                    {
-                        return Error($"Option '{option}' requires a value.");
-                    }
-
-                    break;
-                case "--year":
-                    if (!TryReadValue(args, ref index, out string? yearText))
-                    {
-                        return Error($"Option '{option}' requires a value.");
-                    }
-
-                    if (!int.TryParse(
-                            yearText,
-                            NumberStyles.None,
-                            CultureInfo.InvariantCulture,
-                            out int parsedYear)
-                        || parsedYear is < 1 or > 9999)
-                    {
-                        return Error("Year must be an integer between 1 and 9999.");
-                    }
-
-                    year = parsedYear;
-                    break;
-                case "--format":
-                    if (!TryReadValue(args, ref index, out string? formatText))
-                    {
-                        return Error($"Option '{option}' requires a value.");
-                    }
-
-                    if (string.Equals(formatText, "table", StringComparison.OrdinalIgnoreCase))
-                    {
-                        format = OutputFormat.Table;
-                    }
-                    else if (string.Equals(formatText, "json", StringComparison.OrdinalIgnoreCase))
-                    {
-                        format = OutputFormat.Json;
-                    }
-                    else
-                    {
-                        return Error("Format must be 'table' or 'json'.");
-                    }
-
-                    break;
-                default:
-                    return Error($"Unknown argument '{option}'.");
+                return early;
             }
         }
 
-        if (usagePath is null)
+        return ToResult(state);
+    }
+
+    private static CliParseResult? ApplyOption(string[] args, ref int index, ParseState state)
+    {
+        string option = args[index];
+        if (option is "--help" or "-h")
+        {
+            return new CliParseResult(null, true, null);
+        }
+
+        if (option is not ("--usage" or "--providers" or "--year" or "--format"))
+        {
+            return Error($"Unknown argument '{option}'.");
+        }
+
+        if (!TryReadValue(args, ref index, out string value))
+        {
+            return Error($"Option '{option}' requires a value.");
+        }
+
+        switch (option)
+        {
+            case "--usage":
+                state.UsagePath = value;
+                return null;
+            case "--providers":
+                state.ProvidersPath = value;
+                return null;
+            case "--year":
+                return ApplyYear(value, state);
+            default:
+                return ApplyFormat(value, state);
+        }
+    }
+
+    private static CliParseResult? ApplyYear(string value, ParseState state)
+    {
+        if (!int.TryParse(
+                value,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out int parsedYear)
+            || parsedYear is < 1 or > 9999)
+        {
+            return Error("Year must be an integer between 1 and 9999.");
+        }
+
+        state.Year = parsedYear;
+        return null;
+    }
+
+    private static CliParseResult? ApplyFormat(string value, ParseState state)
+    {
+        if (string.Equals(value, "table", StringComparison.OrdinalIgnoreCase))
+        {
+            state.Format = OutputFormat.Table;
+            return null;
+        }
+
+        if (string.Equals(value, "json", StringComparison.OrdinalIgnoreCase))
+        {
+            state.Format = OutputFormat.Json;
+            return null;
+        }
+
+        return Error("Format must be 'table' or 'json'.");
+    }
+
+    private static CliParseResult ToResult(ParseState state)
+    {
+        if (state.UsagePath is null)
         {
             return Error("Missing required option '--usage <path>'.");
         }
 
-        if (providersPath is null)
+        if (state.ProvidersPath is null)
         {
             return Error("Missing required option '--providers <path>'.");
         }
 
         return new CliParseResult(
-            new CliArguments(usagePath, providersPath, year, format),
+            new CliArguments(state.UsagePath, state.ProvidersPath, state.Year, state.Format),
             false,
             null);
     }
@@ -130,4 +141,15 @@ internal static class CliArgumentsParser
     }
 
     private static CliParseResult Error(string message) => new(null, false, message);
+
+    private sealed class ParseState
+    {
+        public string? UsagePath { get; set; }
+
+        public string? ProvidersPath { get; set; }
+
+        public int? Year { get; set; }
+
+        public OutputFormat Format { get; set; } = OutputFormat.Table;
+    }
 }

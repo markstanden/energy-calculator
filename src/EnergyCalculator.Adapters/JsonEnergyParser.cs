@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using EnergyCalculator.Core;
 
 namespace EnergyCalculator.Adapters;
@@ -198,24 +199,31 @@ public static class JsonEnergyParser
 
     private sealed class UsageDto
     {
+        [JsonInclude]
         public string? Name { get; set; }
 
+        [JsonInclude]
         public Dictionary<string, decimal[]?>? Days { get; set; }
     }
 
     private sealed class ProvidersDto
     {
+        [JsonInclude]
         public List<ProviderDto?>? Providers { get; set; }
     }
 
     private sealed class ProviderDto
     {
+        [JsonInclude]
         public string? Name { get; set; }
 
+        [JsonInclude]
         public decimal? StandingChargePencePerDay { get; set; }
 
+        [JsonInclude]
         public decimal? UnitRatePencePerKwh { get; set; }
 
+        [JsonInclude]
         public Dictionary<string, decimal[]?>? HalfHourlyPencePerKwh { get; set; }
     }
 }

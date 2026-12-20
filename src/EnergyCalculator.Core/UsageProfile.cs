@@ -38,7 +38,11 @@ public sealed class UsageProfile
                     nameof(halfHourlyKwhByDay));
             }
 
-            ArgumentNullException.ThrowIfNull(intervals, nameof(halfHourlyKwhByDay));
+            if (intervals is null)
+            {
+                throw new ArgumentNullException(nameof(halfHourlyKwhByDay));
+            }
+
             if (intervals.Count != IntervalsPerDay)
             {
                 throw new ArgumentException(

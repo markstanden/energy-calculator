@@ -53,7 +53,11 @@ public static class EnergyCostCalculator
         HashSet<string> seenNames = Enumerable.Empty<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (ProviderTariff provider in providers)
         {
-            ArgumentNullException.ThrowIfNull(provider, nameof(providers));
+            if (provider is null)
+            {
+                throw new ArgumentNullException(nameof(providers));
+            }
+
             if (!seenNames.Add(provider.Name))
             {
                 throw new ArgumentException(
@@ -114,7 +118,11 @@ public static class EnergyCostCalculator
         List<ScenarioCostComparison> comparisons = [];
         foreach (UsageScenario scenario in scenarios)
         {
-            ArgumentNullException.ThrowIfNull(scenario, nameof(scenarios));
+            if (scenario is null)
+            {
+                throw new ArgumentNullException(nameof(scenarios));
+            }
+
             if (!seenNames.Add(scenario.Name))
             {
                 throw new ArgumentException(
