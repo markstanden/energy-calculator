@@ -65,9 +65,7 @@ public sealed class ProviderTariff
         StandingChargePencePerDay = ValidateCharge(
             standingChargePencePerDay,
             nameof(standingChargePencePerDay));
-        ArgumentNullException.ThrowIfNull(
-            halfHourlyPencePerKwhByDay,
-            nameof(halfHourlyPencePerKwhByDay));
+        ArgumentNullException.ThrowIfNull(halfHourlyPencePerKwhByDay);
 
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> copy = [];
         foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
@@ -79,7 +77,11 @@ public sealed class ProviderTariff
                     nameof(halfHourlyPencePerKwhByDay));
             }
 
-            ArgumentNullException.ThrowIfNull(rates, nameof(halfHourlyPencePerKwhByDay));
+            if (rates is null)
+            {
+                throw new ArgumentNullException(nameof(halfHourlyPencePerKwhByDay));
+            }
+
             if (rates.Count != UsageProfile.IntervalsPerDay)
             {
                 throw new ArgumentException(
