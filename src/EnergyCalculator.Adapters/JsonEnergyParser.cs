@@ -9,14 +9,15 @@ namespace EnergyCalculator.Adapters;
 /// </summary>
 public static class JsonEnergyParser
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    private static readonly JsonSerializerOptions _serializerOptions = new()
     {
         PropertyNameCaseInsensitive = true,
+        AllowDuplicateProperties = false,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
     };
 
-    private static readonly Dictionary<string, DayOfWeek> DayNames =
+    private static readonly Dictionary<string, DayOfWeek> _dayNames =
         Enum.GetValues<DayOfWeek>().ToDictionary(
             day => day.ToString(),
             day => day,
@@ -46,7 +47,7 @@ public static class JsonEnergyParser
         List<UsageDto?>? entries;
         try
         {
-            entries = JsonSerializer.Deserialize<List<UsageDto?>>(json, SerializerOptions);
+            entries = JsonSerializer.Deserialize<List<UsageDto?>>(json, _serializerOptions);
         }
         catch (JsonException exception)
         {
@@ -63,15 +64,10 @@ public static class JsonEnergyParser
             throw new FormatException("Usage JSON must contain at least one scenario.");
         }
 
-        var scenarios = new List<UsageScenario>(entries.Count);
-        for (var index = 0; index < entries.Count; index++)
+        List<UsageScenario> scenarios = [];
+        for (int index = 0; index < entries.Count; index++)
         {
-            var entry = entries[index];
-            if (entry is null)
-            {
-                throw new FormatException($"Usage scenario at index {index} must not be null.");
-            }
-
+            UsageDto entry = entries[index] ?? throw new FormatException($"Usage scenario at index {index} must not be null.");
             if (entry.Name is null)
             {
                 throw new FormatException($"Usage scenario at index {index} is missing name.");
@@ -82,7 +78,7 @@ public static class JsonEnergyParser
                 throw new FormatException($"Usage scenario '{entry.Name}' is missing days.");
             }
 
-            var profile = new UsageProfile(
+            UsageProfile profile = new(
                 ParseDayMap(entry.Days, $"Usage scenario '{entry.Name}'"));
             scenarios.Add(new UsageScenario(entry.Name, profile));
         }
@@ -117,7 +113,7 @@ public static class JsonEnergyParser
         ProvidersDto? root;
         try
         {
-            root = JsonSerializer.Deserialize<ProvidersDto>(json, SerializerOptions);
+            root = JsonSerializer.Deserialize<ProvidersDto>(json, _serializerOptions);
         }
         catch (JsonException exception)
         {
@@ -129,15 +125,10 @@ public static class JsonEnergyParser
             throw new FormatException("Providers JSON must contain a providers array.");
         }
 
-        var providers = new List<ProviderTariff>(root.Providers.Count);
-        for (var index = 0; index < root.Providers.Count; index++)
+        List<ProviderTariff> providers = [];
+        for (int index = 0; index < root.Providers.Count; index++)
         {
-            var entry = root.Providers[index];
-            if (entry is null)
-            {
-                throw new FormatException($"Provider at index {index} must not be null.");
-            }
-
+            ProviderDto entry = root.Providers[index] ?? throw new FormatException($"Provider at index {index} must not be null.");
             if (entry.Name is null)
             {
                 throw new FormatException($"Provider at index {index} is missing name.");
@@ -149,8 +140,8 @@ public static class JsonEnergyParser
                     $"Provider '{entry.Name}' is missing standingChargePencePerDay.");
             }
 
-            var hasFlatRate = entry.UnitRatePencePerKwh is not null;
-            var hasHalfHourlyRates = entry.HalfHourlyPencePerKwh is not null;
+            bool hasFlatRate = entry.UnitRatePencePerKwh is not null;
+            bool hasHalfHourlyRates = entry.HalfHourlyPencePerKwh is not null;
             if (hasFlatRate == hasHalfHourlyRates)
             {
                 throw new FormatException(
@@ -166,7 +157,7 @@ public static class JsonEnergyParser
                 continue;
             }
 
-            var rates = ParseDayMap(
+            Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ParseDayMap(
                 entry.HalfHourlyPencePerKwh!,
                 $"Provider '{entry.Name}' rates");
             providers.Add(new ProviderTariff(
@@ -182,10 +173,10 @@ public static class JsonEnergyParser
         Dictionary<string, decimal[]?> days,
         string context)
     {
-        var parsed = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var (name, values) in days)
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> parsed = [];
+        foreach ((string? name, decimal[]? values) in days)
         {
-            if (!DayNames.TryGetValue(name, out var day))
+            if (!_dayNames.TryGetValue(name, out DayOfWeek day))
             {
                 throw new FormatException($"{context} has unknown day '{name}'.");
             }

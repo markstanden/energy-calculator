@@ -34,7 +34,7 @@ internal static class CliApplication
         ArgumentNullException.ThrowIfNull(stderr);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var parsed = CliArgumentsParser.Parse(args);
+        CliParseResult parsed = CliArgumentsParser.Parse(args);
         if (parsed.Error is not null)
         {
             stderr.WriteLine(parsed.Error);
@@ -48,14 +48,14 @@ internal static class CliApplication
             return 0;
         }
 
-        var arguments = parsed.Arguments!;
+        CliArguments arguments = parsed.Arguments!;
         try
         {
-            var scenarios = JsonEnergyParser.ParseUsage(readFile(arguments.UsagePath));
-            var providers = JsonEnergyParser.ParseProviders(readFile(arguments.ProvidersPath));
-            var year = arguments.Year ?? clock.GetUtcNow().Year;
-            var report = EnergyCostCalculator.CompareScenarios(scenarios, providers, year);
-            var output = arguments.Format == OutputFormat.Json
+            IReadOnlyList<UsageScenario> scenarios = JsonEnergyParser.ParseUsage(readFile(arguments.UsagePath));
+            IReadOnlyList<ProviderTariff> providers = JsonEnergyParser.ParseProviders(readFile(arguments.ProvidersPath));
+            int year = arguments.Year ?? clock.GetUtcNow().Year;
+            EnergyScenariosReport report = EnergyCostCalculator.CompareScenarios(scenarios, providers, year);
+            string output = arguments.Format == OutputFormat.Json
                 ? MonthlyBreakdownFormatter.FormatJson(report)
                 : MonthlyBreakdownFormatter.FormatTable(report);
             stdout.WriteLine(output);
@@ -64,7 +64,8 @@ internal static class CliApplication
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
             or ArgumentException
-            or FormatException)
+            or FormatException
+            or OverflowException)
         {
             stderr.WriteLine($"energy-calculator: {exception.Message}");
             return 1;

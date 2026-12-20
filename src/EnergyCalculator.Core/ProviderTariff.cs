@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace EnergyCalculator.Core;
 
 /// <summary>
@@ -67,10 +69,10 @@ public sealed class ProviderTariff
             halfHourlyPencePerKwhByDay,
             nameof(halfHourlyPencePerKwhByDay));
 
-        var copy = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> copy = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            if (!halfHourlyPencePerKwhByDay.TryGetValue(day, out var rates))
+            if (!halfHourlyPencePerKwhByDay.TryGetValue(day, out IReadOnlyList<decimal>? rates))
             {
                 throw new ArgumentException(
                     $"Half-hourly rates are missing {day}.",
@@ -108,11 +110,14 @@ public sealed class ProviderTariff
     public decimal? UnitRatePencePerKwh { get; }
 
     /// <summary>
-    /// The half-hourly pence-per-kWh rates by weekday, or null for a flat
-    /// tariff.
+    /// The half-hourly pence-per-kWh rates by weekday as a read-only view, or
+    /// null for a flat tariff.
     /// </summary>
     public IReadOnlyDictionary<DayOfWeek, IReadOnlyList<decimal>>?
-        HalfHourlyPencePerKwhByDay => _halfHourlyPencePerKwhByDay;
+        HalfHourlyPencePerKwhByDay => _halfHourlyPencePerKwhByDay is null
+            ? null
+            : new ReadOnlyDictionary<DayOfWeek, IReadOnlyList<decimal>>(
+                _halfHourlyPencePerKwhByDay);
 
     private static decimal ValidateCharge(decimal value, string parameterName)
     {

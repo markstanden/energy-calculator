@@ -28,10 +28,10 @@ public sealed class UsageProfile
     public UsageProfile(IReadOnlyDictionary<DayOfWeek, IReadOnlyList<decimal>> halfHourlyKwhByDay)
     {
         ArgumentNullException.ThrowIfNull(halfHourlyKwhByDay);
-        var copy = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> copy = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            if (!halfHourlyKwhByDay.TryGetValue(day, out var intervals))
+            if (!halfHourlyKwhByDay.TryGetValue(day, out IReadOnlyList<decimal>? intervals))
             {
                 throw new ArgumentException(
                     $"Usage profile is missing {day}.",

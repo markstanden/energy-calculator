@@ -5,13 +5,13 @@ namespace EnergyCalculator.Core.Tests;
 public sealed class UsageScenarioTests
 {
     [Fact]
-    public void Constructor_WithValidValues_StoresTheScenario()
+    public void Constructor_ValidValues_StoresTheScenario()
     {
         // Arrange
-        var profile = new UsageProfile(ValidDays());
+        UsageProfile profile = new(ValidDays());
 
         // Act
-        var scenario = new UsageScenario("Average week", profile);
+        UsageScenario scenario = new("Average week", profile);
 
         // Assert
         scenario.Name.ShouldBe("Average week");
@@ -19,10 +19,10 @@ public sealed class UsageScenarioTests
     }
 
     [Fact]
-    public void Constructor_WithNullName_ThrowsArgumentNullException()
+    public void Constructor_NullName_ThrowsArgumentNullException()
     {
         // Arrange
-        var profile = new UsageProfile(ValidDays());
+        UsageProfile profile = new(ValidDays());
 
         // Act
         Action act = () => _ = new UsageScenario(null!, profile);
@@ -36,10 +36,10 @@ public sealed class UsageScenarioTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("\t")]
-    public void Constructor_WithMissingName_ThrowsArgumentException(string name)
+    public void Constructor_MissingName_ThrowsArgumentException(string name)
     {
         // Arrange
-        var profile = new UsageProfile(ValidDays());
+        UsageProfile profile = new(ValidDays());
 
         // Act
         Action act = () => _ = new UsageScenario(name, profile);
@@ -49,7 +49,7 @@ public sealed class UsageScenarioTests
     }
 
     [Fact]
-    public void Constructor_WithNullProfile_ThrowsArgumentNullException()
+    public void Constructor_NullProfile_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = new UsageScenario("Average week", null!);
@@ -60,10 +60,10 @@ public sealed class UsageScenarioTests
 
     private static Dictionary<DayOfWeek, IReadOnlyList<decimal>> ValidDays()
     {
-        var days = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            days[day] = Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay).ToArray();
+            days[day] = [.. Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay)];
         }
 
         return days;

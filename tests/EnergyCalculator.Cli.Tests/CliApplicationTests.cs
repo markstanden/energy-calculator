@@ -36,15 +36,15 @@ public sealed class CliApplicationTests
         """;
 
     [Fact]
-    public void Run_WithTableFormat_WritesBreakdownAndReturnsZero()
+    public void Run_TableFormat_WritesBreakdown()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
             ReadConfig,
             stdout,
@@ -62,15 +62,15 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithJsonFormat_WritesJsonBreakdownAndReturnsZero()
+    public void Run_JsonFormat_WritesJsonBreakdown()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             [
                 "--usage", "usage.json",
                 "--providers", "providers.json",
@@ -85,22 +85,22 @@ public sealed class CliApplicationTests
         // Assert
         exitCode.ShouldBe(0);
         stderr.ToString().ShouldBeEmpty();
-        using var document = JsonDocument.Parse(stdout.ToString());
+        using JsonDocument document = JsonDocument.Parse(stdout.ToString());
         document.RootElement.GetProperty("year").GetInt32().ShouldBe(2026);
         document.RootElement.GetProperty("scenarios")[0]
             .GetProperty("scenarioName").GetString().ShouldBe("Average week");
     }
 
     [Fact]
-    public void Run_WithoutYear_UsesClockYear()
+    public void Run_MissingYear_UsesClockYear()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json"],
             ReadConfig,
             stdout,
@@ -113,15 +113,15 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithHelp_WritesHelpToStdoutAndReturnsZero()
+    public void Run_Help_PrintsHelpToStdout()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(["--help"], ReadConfig, stdout, stderr, clock);
+        int exitCode = CliApplication.Run(["--help"], ReadConfig, stdout, stderr, clock);
 
         // Assert
         exitCode.ShouldBe(0);
@@ -130,15 +130,15 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_WithInvalidArguments_WritesErrorAndHelpToStderrAndReturnsOne()
+    public void Run_InvalidArguments_ReportsUsageError()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(["--bogus"], ReadConfig, stdout, stderr, clock);
+        int exitCode = CliApplication.Run(["--bogus"], ReadConfig, stdout, stderr, clock);
 
         // Assert
         exitCode.ShouldBe(1);
@@ -149,16 +149,16 @@ public sealed class CliApplicationTests
 
     // Why not use property here: each caught effect failure is a distinct fixed exception boundary.
     [Theory]
-    [InlineData("io")]
-    [InlineData("unauthorized")]
-    [InlineData("format")]
-    [InlineData("argument")]
-    public void Run_WhenReadingOrParsingFails_WritesErrorToStderrAndReturnsOne(string failure)
+    [InlineData("io", "disk gone")]
+    [InlineData("unauthorized", "denied")]
+    [InlineData("format", "Usage JSON is not valid JSON.")]
+    [InlineData("argument", "must not be negative")]
+    public void Run_InputFailure_ReportsErrorToStderr(string failure, string expectedDetail)
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
         Func<string, string> readFile = failure switch
         {
             "io" => _ => throw new IOException("disk gone"),
@@ -170,7 +170,7 @@ public sealed class CliApplicationTests
         };
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
             readFile,
             stdout,
@@ -181,6 +181,60 @@ public sealed class CliApplicationTests
         exitCode.ShouldBe(1);
         stdout.ToString().ShouldBeEmpty();
         stderr.ToString().ShouldStartWith("energy-calculator: ");
+        stderr.ToString().ShouldContain(expectedDetail);
+    }
+
+    // Why not use property here: each Run parameter is a distinct null-guard boundary.
+    [Theory]
+    [InlineData("args")]
+    [InlineData("readFile")]
+    [InlineData("stdout")]
+    [InlineData("stderr")]
+    [InlineData("clock")]
+    public void Run_NullArgument_ThrowsArgumentNullException(string parameterName)
+    {
+        // Arrange
+        using StringWriter stdout = new(CultureInfo.InvariantCulture);
+        using StringWriter stderr = new(CultureInfo.InvariantCulture);
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        Action act = parameterName switch
+        {
+            "args" => () => CliApplication.Run(null!, ReadConfig, stdout, stderr, clock),
+            "readFile" => () => CliApplication.Run([], null!, stdout, stderr, clock),
+            "stdout" => () => CliApplication.Run([], ReadConfig, null!, stderr, clock),
+            "stderr" => () => CliApplication.Run([], ReadConfig, stdout, null!, clock),
+            _ => () => CliApplication.Run([], ReadConfig, stdout, stderr, null!),
+        };
+
+        // Act & Assert
+        act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe(parameterName);
+    }
+
+    [Fact]
+    public void Run_OverflowingCharge_ReportsErrorToStderr()
+    {
+        // Arrange
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        static string readFile(string path) => path == "usage.json"
+            ? UsageJson
+            : ProvidersJson.Replace("50", "79228162514264337593543950335", StringComparison.Ordinal);
+
+        // Act
+        int exitCode = CliApplication.Run(
+            ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
+            readFile,
+            stdout,
+            stderr,
+            clock);
+
+        // Assert
+        exitCode.ShouldBe(1);
+        stdout.ToString().ShouldBeEmpty();
+        string stderrText = stderr.ToString();
+        stderrText.ShouldStartWith("energy-calculator: ");
+        stderrText["energy-calculator: ".Length..].Trim().ShouldNotBeNullOrEmpty();
     }
 
     private static string ReadConfig(string path) =>

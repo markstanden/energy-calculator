@@ -13,21 +13,21 @@ public sealed class UsageProfileTests
     [InlineData(DayOfWeek.Thursday)]
     [InlineData(DayOfWeek.Friday)]
     [InlineData(DayOfWeek.Saturday)]
-    public void ForDay_WithValidProfile_ReturnsTheDayIntervals(DayOfWeek day)
+    public void ForDay_ValidProfile_ReturnsTheDayIntervals(DayOfWeek day)
     {
         // Arrange
-        var expected = Enumerable.Repeat(0.5m, UsageProfile.IntervalsPerDay).ToArray();
-        var profile = new UsageProfile(CreateDays(0.5m));
+        decimal[] expected = [.. Enumerable.Repeat(0.5m, UsageProfile.IntervalsPerDay)];
+        UsageProfile profile = new(CreateDays(0.5m));
 
         // Act
-        var result = profile.ForDay(day);
+        IReadOnlyList<decimal> result = profile.ForDay(day);
 
         // Assert
         result.ShouldBe(expected);
     }
 
     [Fact]
-    public void Constructor_WithNullDictionary_ThrowsArgumentNullException()
+    public void Constructor_NullDictionary_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = new UsageProfile(null!);
@@ -37,26 +37,26 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_WithMissingDay_ThrowsArgumentException()
+    public void Constructor_MissingDay_ThrowsArgumentException()
     {
         // Arrange
-        var days = CreateDays(1m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
         days.Remove(DayOfWeek.Monday);
 
         // Act
         Action act = () => _ = new UsageProfile(days);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("halfHourlyKwhByDay");
         exception.Message.ShouldContain("Monday");
     }
 
     [Fact]
-    public void Constructor_WithNullDayIntervals_ThrowsArgumentNullException()
+    public void Constructor_NullDayIntervals_ThrowsArgumentNullException()
     {
         // Arrange
-        var days = CreateDays(1m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
         days[DayOfWeek.Monday] = null!;
 
         // Act
@@ -70,28 +70,28 @@ public sealed class UsageProfileTests
     [Theory]
     [InlineData(47)]
     [InlineData(49)]
-    public void Constructor_WithIntervalCountOtherThan48_ThrowsArgumentException(int count)
+    public void Constructor_IntervalCountOtherThan48_ThrowsArgumentException(int count)
     {
         // Arrange
-        var days = CreateDays(1m);
-        days[DayOfWeek.Monday] = Enumerable.Repeat(1m, count).ToArray();
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
+        days[DayOfWeek.Monday] = [.. Enumerable.Repeat(1m, count)];
 
         // Act
         Action act = () => _ = new UsageProfile(days);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("halfHourlyKwhByDay");
         exception.Message.ShouldContain("Monday");
         exception.Message.ShouldContain("48");
     }
 
     [Fact]
-    public void Constructor_WithNegativeInterval_ThrowsArgumentException()
+    public void Constructor_NegativeInterval_ThrowsArgumentException()
     {
         // Arrange
-        var days = CreateDays(1m);
-        var monday = Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay).ToArray();
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
+        decimal[] monday = [.. Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay)];
         monday[17] = -0.01m;
         days[DayOfWeek.Monday] = monday;
 
@@ -99,29 +99,74 @@ public sealed class UsageProfileTests
         Action act = () => _ = new UsageProfile(days);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("halfHourlyKwhByDay");
         exception.Message.ShouldContain("Monday");
         exception.Message.ShouldContain("negative");
     }
 
     [Fact]
-    public void Constructor_WithZeroIntervals_AcceptsTheBoundary()
+    public void Constructor_ZeroIntervals_AcceptsTheBoundary()
     {
         // Act
-        var profile = new UsageProfile(CreateDays(0m));
+        UsageProfile profile = new(CreateDays(0m));
 
         // Assert
         profile.ForDay(DayOfWeek.Monday).ShouldBe(
-            Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay).ToArray());
+            [.. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay)]);
+    }
+
+    [Fact]
+    public void Constructor_MutatingSourceArray_LeavesProfileUnchanged()
+    {
+        // Arrange
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
+        UsageProfile profile = new(days);
+
+        // Act
+        ((decimal[])days[DayOfWeek.Monday])[0] = 99m;
+
+        // Assert
+        profile.ForDay(DayOfWeek.Monday).ShouldBe(
+            Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay));
+    }
+
+    [Fact]
+    public void Constructor_ReplacingSourceDay_LeavesProfileUnchanged()
+    {
+        // Arrange
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
+        UsageProfile profile = new(days);
+
+        // Act
+        days[DayOfWeek.Monday] = [.. Enumerable.Repeat(7m, UsageProfile.IntervalsPerDay)];
+
+        // Assert
+        profile.ForDay(DayOfWeek.Monday).ShouldBe(
+            Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay));
+    }
+
+    [Fact]
+    public void ForDay_ReturnedDay_CannotBeMutated()
+    {
+        // Arrange
+        UsageProfile profile = new(CreateDays(1m));
+        IReadOnlyList<decimal> monday = profile.ForDay(DayOfWeek.Monday);
+
+        // Act
+        Action act = () => ((IList<decimal>)monday)[0] = 2m;
+
+        // Assert
+        act.ShouldThrow<NotSupportedException>();
     }
 
     private static Dictionary<DayOfWeek, IReadOnlyList<decimal>> CreateDays(decimal intervalKwh)
     {
-        var days = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            days[day] = Enumerable.Repeat(intervalKwh, UsageProfile.IntervalsPerDay).ToArray();
+            decimal[] values = [.. Enumerable.Repeat(intervalKwh, UsageProfile.IntervalsPerDay)];
+            days[day] = values;
         }
 
         return days;

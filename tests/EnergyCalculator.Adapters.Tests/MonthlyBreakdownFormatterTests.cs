@@ -6,13 +6,13 @@ namespace EnergyCalculator.Adapters.Tests;
 public sealed class MonthlyBreakdownFormatterTests
 {
     [Fact]
-    public void FormatTable_WithSingleProvider_ReturnsExpectedLines()
+    public void FormatTable_SingleProvider_ReturnsExpectedLines()
     {
         // Arrange
-        var report = SampleReport();
+        EnergyScenariosReport report = SampleReport();
 
         // Act
-        var result = MonthlyBreakdownFormatter.FormatTable(report);
+        string result = MonthlyBreakdownFormatter.FormatTable(report);
 
         // Assert
         result.ShouldBe(
@@ -28,10 +28,10 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatTable_WithTwoScenariosAndProviders_SeparatesSections()
+    public void FormatTable_TwoScenarios_SeparatesSections()
     {
         // Arrange
-        var report = new EnergyScenariosReport(2026,
+        EnergyScenariosReport report = new(2026,
         [
             new ScenarioCostComparison("Low",
                 new EnergyCostComparison(2026,
@@ -54,7 +54,7 @@ public sealed class MonthlyBreakdownFormatterTests
         ]);
 
         // Act
-        var result = MonthlyBreakdownFormatter.FormatTable(report);
+        string result = MonthlyBreakdownFormatter.FormatTable(report);
 
         // Assert
         result.ShouldBe(
@@ -75,10 +75,10 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatTable_WithTwoProvidersInOneScenario_SeparatesProviderSections()
+    public void FormatTable_TwoProvidersInOneScenario_SeparatesProviderSections()
     {
         // Arrange
-        var report = new EnergyScenariosReport(2026,
+        EnergyScenariosReport report = new(2026,
         [
             new ScenarioCostComparison("Low",
                 new EnergyCostComparison(2026,
@@ -97,14 +97,27 @@ public sealed class MonthlyBreakdownFormatterTests
         ]);
 
         // Act
-        var result = MonthlyBreakdownFormatter.FormatTable(report);
+        string result = MonthlyBreakdownFormatter.FormatTable(report);
 
         // Assert
-        result.ShouldContain("\n\nProvider: Flat B\n");
+        result.ShouldBe(
+            """
+            Monthly breakdown for 2026 (GBP)
+            Scenario: Low
+            Provider: Flat A
+            Month | Days | Total kWh | Standing charge | Usage cost | Total cost
+            January | 31 | 10.00 | 1.50 | 2.50 | 4.00
+            Annual | 31 | 10.00 | 1.50 | 2.50 | 4.00
+
+            Provider: Flat B
+            Month | Days | Total kWh | Standing charge | Usage cost | Total cost
+            January | 31 | 10.00 | 1.60 | 3.00 | 4.60
+            Annual | 31 | 10.00 | 1.60 | 3.00 | 4.60
+            """);
     }
 
     [Fact]
-    public void FormatTable_WithNullReport_ThrowsArgumentNullException()
+    public void FormatTable_NullReport_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = MonthlyBreakdownFormatter.FormatTable(null!);
@@ -114,33 +127,33 @@ public sealed class MonthlyBreakdownFormatterTests
     }
 
     [Fact]
-    public void FormatJson_WithSampleReport_ReturnsCamelCaseBreakdown()
+    public void FormatJson_SampleReport_ReturnsCamelCaseBreakdown()
     {
         // Arrange
-        var report = SampleReport();
+        EnergyScenariosReport report = SampleReport();
 
         // Act
-        var result = MonthlyBreakdownFormatter.FormatJson(report);
+        string result = MonthlyBreakdownFormatter.FormatJson(report);
 
         // Assert
         result.ShouldContain("\n");
-        using var document = JsonDocument.Parse(result);
-        var root = document.RootElement;
+        using JsonDocument document = JsonDocument.Parse(result);
+        JsonElement root = document.RootElement;
         root.GetProperty("year").GetInt32().ShouldBe(2026);
-        var scenario = root.GetProperty("scenarios")[0];
+        JsonElement scenario = root.GetProperty("scenarios")[0];
         scenario.GetProperty("scenarioName").GetString().ShouldBe("Average week");
-        var comparison = scenario.GetProperty("comparison");
+        JsonElement comparison = scenario.GetProperty("comparison");
         comparison.GetProperty("year").GetInt32().ShouldBe(2026);
-        var provider = comparison.GetProperty("providers")[0];
+        JsonElement provider = comparison.GetProperty("providers")[0];
         provider.GetProperty("providerName").GetString().ShouldBe("Example Flat");
-        var january = provider.GetProperty("months")[0];
+        JsonElement january = provider.GetProperty("months")[0];
         january.GetProperty("month").GetInt32().ShouldBe(1);
         january.GetProperty("totalPounds").GetDecimal().ShouldBe(35.50m);
         provider.GetProperty("annualTotalPounds").GetDecimal().ShouldBe(67.55m);
     }
 
     [Fact]
-    public void FormatJson_WithNullReport_ThrowsArgumentNullException()
+    public void FormatJson_NullReport_ThrowsArgumentNullException()
     {
         // Act
         Action act = () => _ = MonthlyBreakdownFormatter.FormatJson(null!);
