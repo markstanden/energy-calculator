@@ -24,7 +24,7 @@ public sealed class EnergyCostCalculatorPropertyTests
     public void Compare_ForAnyValidInputs_ReconcilesMonthlyAndAnnualTotals(EnergyCostInput input)
     {
         // Act
-        var comparison = EnergyCostCalculator.Compare(input.Usage, input.Providers, input.Year);
+        EnergyCostComparison comparison = EnergyCostCalculator.Compare(input.Usage, input.Providers, input.Year);
 
         // Assert
         IsReconciled(comparison).ShouldBeTrue(
@@ -72,7 +72,7 @@ public sealed class EnergyCostCalculatorPropertyTests
     public void Compare_WhenTheImplementationIsMutated_IsFalsified(MutationCase mutation)
     {
         // Act
-        var verdict = mutation.Judge();
+        bool verdict = mutation.Judge();
 
         // Assert
         verdict.ShouldBe(mutation.Expected, mutation.Because);
@@ -80,7 +80,7 @@ public sealed class EnergyCostCalculatorPropertyTests
 
     private static bool IsReconciled(EnergyCostComparison comparison)
     {
-        foreach (var provider in comparison.Providers)
+        foreach (ProviderCostBreakdown provider in comparison.Providers)
         {
             if (provider.Months.Count != 12)
             {
@@ -108,8 +108,8 @@ public sealed class EnergyCostCalculatorPropertyTests
 
     private static EnergyCostComparison WithFirstMonthTotal(EnergyCostComparison comparison, decimal total)
     {
-        var provider = comparison.Providers[0];
-        var months = provider.Months.ToArray();
+        ProviderCostBreakdown provider = comparison.Providers[0];
+        MonthlyCost[] months = [.. provider.Months];
         months[0] = months[0] with { TotalPounds = total };
         return comparison with
         {
@@ -119,7 +119,7 @@ public sealed class EnergyCostCalculatorPropertyTests
 
     private static EnergyCostComparison WithAnnualTotal(EnergyCostComparison comparison, decimal total)
     {
-        var provider = comparison.Providers[0];
+        ProviderCostBreakdown provider = comparison.Providers[0];
         return comparison with
         {
             Providers = [provider with { AnnualTotalPounds = total }],
@@ -128,7 +128,7 @@ public sealed class EnergyCostCalculatorPropertyTests
 
     private static EnergyCostComparison WithAnnualStanding(EnergyCostComparison comparison, decimal total)
     {
-        var provider = comparison.Providers[0];
+        ProviderCostBreakdown provider = comparison.Providers[0];
         return comparison with
         {
             Providers = [provider with { AnnualStandingChargePounds = total }],
@@ -137,7 +137,7 @@ public sealed class EnergyCostCalculatorPropertyTests
 
     private static EnergyCostComparison WithAnnualUsage(EnergyCostComparison comparison, decimal total)
     {
-        var provider = comparison.Providers[0];
+        ProviderCostBreakdown provider = comparison.Providers[0];
         return comparison with
         {
             Providers = [provider with { AnnualUsageCostPounds = total }],
@@ -146,17 +146,17 @@ public sealed class EnergyCostCalculatorPropertyTests
 
     private static EnergyCostComparison WithoutLastMonth(EnergyCostComparison comparison)
     {
-        var provider = comparison.Providers[0];
+        ProviderCostBreakdown provider = comparison.Providers[0];
         return comparison with
         {
-            Providers = [provider with { Months = provider.Months.Take(11).ToArray() }],
+            Providers = [provider with { Months = [.. provider.Months.Take(11)] }],
         };
     }
 
     private static UsageProfile CreateUsage() =>
         new(Enum.GetValues<DayOfWeek>().ToDictionary(
             day => day,
-            _ => (IReadOnlyList<decimal>)Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay).ToArray()));
+            _ => (IReadOnlyList<decimal>)[.. Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay)]));
 }
 
 /// <summary>
@@ -182,24 +182,24 @@ public static class EnergyArbitraries
     /// </summary>
     public static Arbitrary<EnergyCostInput> ValidInput()
     {
-        var interval = Gen.Choose(0, 100).Select(hundredths => hundredths / 100m);
-        var day = Gen.ArrayOf(interval, UsageProfile.IntervalsPerDay);
-        var usage = from days in Gen.ArrayOf(day, 7)
-                    select CreateUsage(days);
-        var rateDayValue = Gen.Choose(0, 10000).Select(pence => pence / 100m);
-        var rateDay = Gen.ArrayOf(rateDayValue, UsageProfile.IntervalsPerDay);
-        var rate = from standing in Gen.Choose(0, 20000)
-                   from flat in Gen.Choose(0, 10000)
-                   from halfHourly in Gen.Choose(0, 1)
-                   from rateDays in Gen.ArrayOf(rateDay, 7)
-                   select new ProviderSpec(
-                       halfHourly == 1,
-                       standing / 100m,
-                       flat / 100m,
-                       rateDays);
-        var providers = from count in Gen.Choose(1, 3)
-                        from entries in Gen.ArrayOf(rate, count)
-                        select (IReadOnlyList<ProviderTariff>)entries
+        Gen<decimal> interval = Gen.Choose(0, 100).Select(hundredths => hundredths / 100m);
+        Gen<decimal[]> day = Gen.ArrayOf(interval, UsageProfile.IntervalsPerDay);
+        Gen<UsageProfile> usage = from days in Gen.ArrayOf(day, 7)
+                                  select CreateUsage(days);
+        Gen<decimal> rateDayValue = Gen.Choose(0, 10000).Select(pence => pence / 100m);
+        Gen<decimal[]> rateDay = Gen.ArrayOf(rateDayValue, UsageProfile.IntervalsPerDay);
+        Gen<ProviderSpec> rate = from standing in Gen.Choose(0, 20000)
+                                 from flat in Gen.Choose(0, 10000)
+                                 from halfHourly in Gen.Choose(0, 1)
+                                 from rateDays in Gen.ArrayOf(rateDay, 7)
+                                 select new ProviderSpec(
+                                     halfHourly == 1,
+                                     standing / 100m,
+                                     flat / 100m,
+                                     rateDays);
+        Gen<IReadOnlyList<ProviderTariff>> providers = from count in Gen.Choose(1, 3)
+                                                       from entries in Gen.ArrayOf(rate, count)
+                                                       select (IReadOnlyList<ProviderTariff>)[.. entries
                             .Select((entry, index) => entry.HalfHourly
                                 ? new ProviderTariff(
                                     $"Provider {index + 1}",
@@ -208,12 +208,11 @@ public static class EnergyArbitraries
                                 : new ProviderTariff(
                                     $"Provider {index + 1}",
                                     entry.StandingPence,
-                                    entry.FlatPence))
-                            .ToArray();
-        var input = from year in Gen.Choose(1, 9999)
-                    from profile in usage
-                    from tariffs in providers
-                    select new EnergyCostInput(profile, tariffs, year);
+                                    entry.FlatPence))];
+        Gen<EnergyCostInput> input = from year in Gen.Choose(1, 9999)
+                                     from profile in usage
+                                     from tariffs in providers
+                                     select new EnergyCostInput(profile, tariffs, year);
         return Arb.From(input, ShrinkInput);
     }
 
@@ -235,19 +234,17 @@ public static class EnergyArbitraries
 
     private static IEnumerable<EnergyCostInput> ShrinkInput(EnergyCostInput input)
     {
-        var values = Enum.GetValues<DayOfWeek>()
-            .Select(day => input.Usage.ForDay(day).ToArray())
-            .ToArray();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        decimal[][] values = [.. Enum.GetValues<DayOfWeek>().Select(day => input.Usage.ForDay(day).ToArray())];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            for (var slot = 0; slot < UsageProfile.IntervalsPerDay; slot++)
+            for (int slot = 0; slot < UsageProfile.IntervalsPerDay; slot++)
             {
                 if (values[(int)day][slot] == 0m)
                 {
                     continue;
                 }
 
-                var copy = values.Select(dayValues => dayValues.ToArray()).ToArray();
+                decimal[][] copy = [.. values.Select(dayValues => dayValues.ToArray())];
                 copy[(int)day][slot] = 0m;
                 yield return new EnergyCostInput(CreateUsage(copy), input.Providers, input.Year);
                 yield break;

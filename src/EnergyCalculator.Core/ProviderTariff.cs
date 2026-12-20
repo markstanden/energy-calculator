@@ -69,10 +69,10 @@ public sealed class ProviderTariff
             halfHourlyPencePerKwhByDay,
             nameof(halfHourlyPencePerKwhByDay));
 
-        var copy = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> copy = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            if (!halfHourlyPencePerKwhByDay.TryGetValue(day, out var rates))
+            if (!halfHourlyPencePerKwhByDay.TryGetValue(day, out IReadOnlyList<decimal>? rates))
             {
                 throw new ArgumentException(
                     $"Half-hourly rates are missing {day}.",

@@ -9,7 +9,7 @@ namespace EnergyCalculator.Adapters;
 /// </summary>
 public static class MonthlyBreakdownFormatter
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true,
@@ -27,17 +27,17 @@ public static class MonthlyBreakdownFormatter
     public static string FormatTable(EnergyScenariosReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
-        var lines = new List<string> { $"Monthly breakdown for {report.Year} (GBP)" };
-        for (var scenarioIndex = 0; scenarioIndex < report.Scenarios.Count; scenarioIndex++)
+        List<string> lines = [$"Monthly breakdown for {report.Year} (GBP)"];
+        for (int scenarioIndex = 0; scenarioIndex < report.Scenarios.Count; scenarioIndex++)
         {
             if (scenarioIndex > 0)
             {
                 lines.Add(string.Empty);
             }
 
-            var scenario = report.Scenarios[scenarioIndex];
+            ScenarioCostComparison scenario = report.Scenarios[scenarioIndex];
             lines.Add($"Scenario: {scenario.ScenarioName}");
-            for (var providerIndex = 0;
+            for (int providerIndex = 0;
                 providerIndex < scenario.Comparison.Providers.Count;
                 providerIndex++)
             {
@@ -64,14 +64,14 @@ public static class MonthlyBreakdownFormatter
     public static string FormatJson(EnergyScenariosReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
-        return JsonSerializer.Serialize(report, JsonOptions);
+        return JsonSerializer.Serialize(report, _jsonOptions);
     }
 
     private static void AddProvider(List<string> lines, ProviderCostBreakdown provider)
     {
         lines.Add($"Provider: {provider.ProviderName}");
         lines.Add("Month | Days | Total kWh | Standing charge | Usage cost | Total cost");
-        foreach (var month in provider.Months)
+        foreach (MonthlyCost month in provider.Months)
         {
             lines.Add(string.Join(
                 " | ",

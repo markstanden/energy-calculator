@@ -39,12 +39,12 @@ public sealed class CliApplicationTests
     public void Run_TableFormat_SucceedsWithBreakdown()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
             ReadConfig,
             stdout,
@@ -65,12 +65,12 @@ public sealed class CliApplicationTests
     public void Run_JsonFormat_SucceedsWithJsonBreakdown()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             [
                 "--usage", "usage.json",
                 "--providers", "providers.json",
@@ -85,7 +85,7 @@ public sealed class CliApplicationTests
         // Assert
         exitCode.ShouldBe(0);
         stderr.ToString().ShouldBeEmpty();
-        using var document = JsonDocument.Parse(stdout.ToString());
+        using JsonDocument document = JsonDocument.Parse(stdout.ToString());
         document.RootElement.GetProperty("year").GetInt32().ShouldBe(2026);
         document.RootElement.GetProperty("scenarios")[0]
             .GetProperty("scenarioName").GetString().ShouldBe("Average week");
@@ -95,12 +95,12 @@ public sealed class CliApplicationTests
     public void Run_MissingYear_UsesClockYear()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json"],
             ReadConfig,
             stdout,
@@ -116,12 +116,12 @@ public sealed class CliApplicationTests
     public void Run_Help_PrintsHelpToStdout()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(["--help"], ReadConfig, stdout, stderr, clock);
+        int exitCode = CliApplication.Run(["--help"], ReadConfig, stdout, stderr, clock);
 
         // Assert
         exitCode.ShouldBe(0);
@@ -133,12 +133,12 @@ public sealed class CliApplicationTests
     public void Run_InvalidArguments_ReportsUsageError()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Act
-        var exitCode = CliApplication.Run(["--bogus"], ReadConfig, stdout, stderr, clock);
+        int exitCode = CliApplication.Run(["--bogus"], ReadConfig, stdout, stderr, clock);
 
         // Assert
         exitCode.ShouldBe(1);
@@ -156,9 +156,9 @@ public sealed class CliApplicationTests
     public void Run_InputFailure_ReportsErrorToStderr(string failure)
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
         Func<string, string> readFile = failure switch
         {
             "io" => _ => throw new IOException("disk gone"),
@@ -170,7 +170,7 @@ public sealed class CliApplicationTests
         };
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
             readFile,
             stdout,
@@ -193,9 +193,9 @@ public sealed class CliApplicationTests
     public void Run_NullArgument_ThrowsArgumentNullException(string parameterName)
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture);
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture);
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        using StringWriter stdout = new(CultureInfo.InvariantCulture);
+        using StringWriter stderr = new(CultureInfo.InvariantCulture);
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
         Action act = parameterName switch
         {
             "args" => () => CliApplication.Run(null!, ReadConfig, stdout, stderr, clock),
@@ -213,15 +213,15 @@ public sealed class CliApplicationTests
     public void Run_OverflowingCharge_ReportsErrorToStderr()
     {
         // Arrange
-        using var stdout = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var stderr = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        var clock = new FixedTimeProvider(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
-        string readFile(string path) => path == "usage.json"
+        using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter stderr = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        FixedTimeProvider clock = new(new DateTimeOffset(2031, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        static string readFile(string path) => path == "usage.json"
             ? UsageJson
             : ProvidersJson.Replace("50", "79228162514264337593543950335", StringComparison.Ordinal);
 
         // Act
-        var exitCode = CliApplication.Run(
+        int exitCode = CliApplication.Run(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", "2026"],
             readFile,
             stdout,

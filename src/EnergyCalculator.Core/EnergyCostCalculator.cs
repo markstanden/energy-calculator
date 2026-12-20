@@ -50,22 +50,24 @@ public static class EnergyCostCalculator
                 "Year must be between 1 and 9999.");
         }
 
-        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var provider in providers)
+        List<string> seenNames = [];
+        foreach (ProviderTariff provider in providers)
         {
             ArgumentNullException.ThrowIfNull(provider, nameof(providers));
-            if (!seenNames.Add(provider.Name))
+            if (seenNames.Contains(provider.Name, StringComparer.OrdinalIgnoreCase))
             {
                 throw new ArgumentException(
                     $"Duplicate provider name '{provider.Name}'.",
                     nameof(providers));
             }
+
+            seenNames.Add(provider.Name);
         }
 
-        var months = new (int Month, int Days, decimal TotalKwh)[12];
-        var monthlyKwh = CalculateMonthlyKwh(usage, year, months);
-        var breakdowns = new ProviderCostBreakdown[providers.Count];
-        for (var index = 0; index < providers.Count; index++)
+        (int Month, int Days, decimal TotalKwh)[] months = new (int Month, int Days, decimal TotalKwh)[12];
+        decimal[] monthlyKwh = CalculateMonthlyKwh(usage, year, months);
+        ProviderCostBreakdown[] breakdowns = new ProviderCostBreakdown[providers.Count];
+        for (int index = 0; index < providers.Count; index++)
         {
             breakdowns[index] = CostProvider(
                 providers[index],
@@ -110,18 +112,19 @@ public static class EnergyCostCalculator
                 nameof(scenarios));
         }
 
-        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var comparisons = new List<ScenarioCostComparison>(scenarios.Count);
-        foreach (var scenario in scenarios)
+        List<string> seenNames = [];
+        List<ScenarioCostComparison> comparisons = [];
+        foreach (UsageScenario scenario in scenarios)
         {
             ArgumentNullException.ThrowIfNull(scenario, nameof(scenarios));
-            if (!seenNames.Add(scenario.Name))
+            if (seenNames.Contains(scenario.Name, StringComparer.OrdinalIgnoreCase))
             {
                 throw new ArgumentException(
                     $"Duplicate scenario name '{scenario.Name}'.",
                     nameof(scenarios));
             }
 
+            seenNames.Add(scenario.Name);
             comparisons.Add(new ScenarioCostComparison(
                 scenario.Name,
                 Compare(scenario.Profile, providers, year)));
@@ -135,20 +138,20 @@ public static class EnergyCostCalculator
         int year,
         (int Month, int Days, decimal TotalKwh)[] months)
     {
-        var dailyKwh = new decimal[7];
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        decimal[] dailyKwh = new decimal[7];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
             dailyKwh[(int)day] = usage.ForDay(day).Sum();
         }
 
-        var monthlyKwh = new decimal[12];
-        for (var month = 1; month <= 12; month++)
+        decimal[] monthlyKwh = new decimal[12];
+        for (int month = 1; month <= 12; month++)
         {
-            var days = DateTime.DaysInMonth(year, month);
-            var totalKwh = 0m;
-            for (var dayNumber = 1; dayNumber <= days; dayNumber++)
+            int days = DateTime.DaysInMonth(year, month);
+            decimal totalKwh = 0m;
+            for (int dayNumber = 1; dayNumber <= days; dayNumber++)
             {
-                var day = new DateOnly(year, month, dayNumber).DayOfWeek;
+                DayOfWeek day = new DateOnly(year, month, dayNumber).DayOfWeek;
                 totalKwh += dailyKwh[(int)day];
             }
 
@@ -166,19 +169,19 @@ public static class EnergyCostCalculator
         (int Month, int Days, decimal TotalKwh)[] months,
         decimal[] monthlyKwh)
     {
-        var monthlyCosts = new List<MonthlyCost>(months.Length);
-        var annualStandingCharge = 0m;
-        var annualUsageCost = 0m;
-        for (var index = 0; index < months.Length; index++)
+        List<MonthlyCost> monthlyCosts = [];
+        decimal annualStandingCharge = 0m;
+        decimal annualUsageCost = 0m;
+        for (int index = 0; index < months.Length; index++)
         {
-            var (month, days, totalKwh) = months[index];
-            var standingCharge = RoundPounds(
+            (int month, int days, decimal totalKwh) = months[index];
+            decimal standingCharge = RoundPounds(
                 provider.StandingChargePencePerDay * days / 100m);
-            var usagePence = provider.UnitRatePencePerKwh is { } unitRate
+            decimal usagePence = provider.UnitRatePencePerKwh is { } unitRate
                 ? unitRate * monthlyKwh[index]
                 : HalfHourlyUsagePence(provider, usage, year, month, days);
-            var usageCost = RoundPounds(usagePence / 100m);
-            var total = standingCharge + usageCost;
+            decimal usageCost = RoundPounds(usagePence / 100m);
+            decimal total = standingCharge + usageCost;
             monthlyCosts.Add(new MonthlyCost(
                 month,
                 days,
@@ -205,14 +208,14 @@ public static class EnergyCostCalculator
         int month,
         int days)
     {
-        var ratesByDay = provider.HalfHourlyPencePerKwhByDay!;
-        var totalPence = 0m;
-        for (var dayNumber = 1; dayNumber <= days; dayNumber++)
+        IReadOnlyDictionary<DayOfWeek, IReadOnlyList<decimal>> ratesByDay = provider.HalfHourlyPencePerKwhByDay!;
+        decimal totalPence = 0m;
+        for (int dayNumber = 1; dayNumber <= days; dayNumber++)
         {
-            var day = new DateOnly(year, month, dayNumber).DayOfWeek;
-            var dayUsage = usage.ForDay(day);
-            var dayRates = ratesByDay[day];
-            for (var slot = 0; slot < UsageProfile.IntervalsPerDay; slot++)
+            DayOfWeek day = new DateOnly(year, month, dayNumber).DayOfWeek;
+            IReadOnlyList<decimal> dayUsage = usage.ForDay(day);
+            IReadOnlyList<decimal> dayRates = ratesByDay[day];
+            for (int slot = 0; slot < UsageProfile.IntervalsPerDay; slot++)
             {
                 totalPence += dayUsage[slot] * dayRates[slot];
             }

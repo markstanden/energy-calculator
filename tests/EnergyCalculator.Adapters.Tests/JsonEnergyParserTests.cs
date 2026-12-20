@@ -9,10 +9,10 @@ public sealed class JsonEnergyParserTests
     public void ParseUsage_ArrayOfScenarios_ReturnsNamedProfilesInOrder()
     {
         // Arrange
-        var json = BuildUsageJson(("Low", 0.25m), ("High", 0.5m));
+        string json = BuildUsageJson(("Low", 0.25m), ("High", 0.5m));
 
         // Act
-        var scenarios = JsonEnergyParser.ParseUsage(json);
+        IReadOnlyList<UsageScenario> scenarios = JsonEnergyParser.ParseUsage(json);
 
         // Assert
         scenarios.Select(scenario => scenario.Name).ShouldBe(["Low", "High"]);
@@ -76,7 +76,7 @@ public sealed class JsonEnergyParserTests
     public void ParseUsage_MissingName_ThrowsFormatException()
     {
         // Arrange
-        var json = $$"""[{"days":{{CreateDayMap(1m)}}}]""";
+        string json = $$"""[{"days":{{CreateDayMap(1m)}}}]""";
 
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage(json);
@@ -115,8 +115,8 @@ public sealed class JsonEnergyParserTests
     public void ParseUsage_DuplicateDayIgnoringCase_ThrowsFormatException()
     {
         // Arrange
-        var monday = string.Join(",", Enumerable.Repeat("1", UsageProfile.IntervalsPerDay));
-        var json = "[{\"name\":\"Broken\",\"days\":{\"Monday\":[" + monday + "],\"monday\":[" + monday + "]}}]";
+        string monday = string.Join(",", Enumerable.Repeat("1", UsageProfile.IntervalsPerDay));
+        string json = "[{\"name\":\"Broken\",\"days\":{\"Monday\":[" + monday + "],\"monday\":[" + monday + "]}}]";
 
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage(json);
@@ -129,12 +129,12 @@ public sealed class JsonEnergyParserTests
     public void ParseUsage_DuplicateExactDay_ThrowsFormatException()
     {
         // Arrange
-        var extraMonday = string.Join(",", Enumerable.Repeat("2", UsageProfile.IntervalsPerDay));
-        var dayMap = CreateDayMap(1m);
-        var days = dayMap.Insert(
+        string extraMonday = string.Join(",", Enumerable.Repeat("2", UsageProfile.IntervalsPerDay));
+        string dayMap = CreateDayMap(1m);
+        string days = dayMap.Insert(
             dayMap.Length - 1,
             $",\"Monday\":[{extraMonday}]");
-        var json = $$"""[{"name":"Broken","days":{{days}}}]""";
+        string json = $$"""[{"name":"Broken","days":{{days}}}]""";
 
         // Act
         Action act = () => _ = JsonEnergyParser.ParseUsage(json);
@@ -153,7 +153,7 @@ public sealed class JsonEnergyParserTests
         Action act = () => _ = JsonEnergyParser.ParseUsage(json);
 
         // Assert
-        var exception = act.ShouldThrow<FormatException>();
+        FormatException exception = act.ShouldThrow<FormatException>();
         exception.Message.ShouldContain("Monday");
         exception.Message.ShouldContain("array");
     }
@@ -175,7 +175,7 @@ public sealed class JsonEnergyParserTests
     public void ParseProviders_MixedRateShapes_ReturnsTariffsInOrder()
     {
         // Arrange
-        var json = $$"""
+        string json = $$"""
             {
               "providers": [
                 {
@@ -193,7 +193,7 @@ public sealed class JsonEnergyParserTests
             """;
 
         // Act
-        var providers = JsonEnergyParser.ParseProviders(json);
+        IReadOnlyList<ProviderTariff> providers = JsonEnergyParser.ParseProviders(json);
 
         // Assert
         providers.Select(provider => provider.Name).ShouldBe(["Flat", "Half-hourly"]);
@@ -280,7 +280,7 @@ public sealed class JsonEnergyParserTests
     public void ParseProviders_WrongRateShape_ThrowsFormatException(string providerJson)
     {
         // Arrange
-        var json = $$"""{"providers":[{{providerJson}}]}""";
+        string json = $$"""{"providers":[{{providerJson}}]}""";
 
         // Act
         Action act = () => _ = JsonEnergyParser.ParseProviders(json);
@@ -293,12 +293,12 @@ public sealed class JsonEnergyParserTests
     public void ParseProviders_DuplicateExactHalfHourlyDay_ThrowsFormatException()
     {
         // Arrange
-        var extraMonday = string.Join(",", Enumerable.Repeat("2", UsageProfile.IntervalsPerDay));
-        var dayMap = CreateDayMap(1m);
-        var days = dayMap.Insert(
+        string extraMonday = string.Join(",", Enumerable.Repeat("2", UsageProfile.IntervalsPerDay));
+        string dayMap = CreateDayMap(1m);
+        string days = dayMap.Insert(
             dayMap.Length - 1,
             $",\"Monday\":[{extraMonday}]");
-        var json = $$"""{"providers":[{"name":"Broken","standingChargePencePerDay":1,"halfHourlyPencePerKwh":{{days}}}]}""";
+        string json = $$"""{"providers":[{"name":"Broken","standingChargePencePerDay":1,"halfHourlyPencePerKwh":{{days}}}]}""";
 
         // Act
         Action act = () => _ = JsonEnergyParser.ParseProviders(json);
@@ -337,7 +337,7 @@ public sealed class JsonEnergyParserTests
     public void ParseProviders_NoProviders_ReturnsEmptyList()
     {
         // Act
-        var providers = JsonEnergyParser.ParseProviders("""{"providers":[]}""");
+        IReadOnlyList<ProviderTariff> providers = JsonEnergyParser.ParseProviders("""{"providers":[]}""");
 
         // Assert
         providers.ShouldBeEmpty();
@@ -345,17 +345,17 @@ public sealed class JsonEnergyParserTests
 
     private static string BuildUsageJson(params (string Name, decimal Value)[] scenarios)
     {
-        var entries = scenarios.Select(scenario =>
+        IEnumerable<string> entries = scenarios.Select(scenario =>
             $$"""{"name":"{{scenario.Name}}","days":{{CreateDayMap(scenario.Value)}}}""");
         return $"[{string.Join(",", entries)}]";
     }
 
     private static string CreateDayMap(decimal value)
     {
-        var intervals = string.Join(
+        string intervals = string.Join(
             ",",
             Enumerable.Repeat(value.ToString(CultureInfo.InvariantCulture), UsageProfile.IntervalsPerDay));
-        var days = Enum.GetNames<DayOfWeek>().Select(day => $"\"{day}\":[{intervals}]");
+        IEnumerable<string> days = Enum.GetNames<DayOfWeek>().Select(day => $"\"{day}\":[{intervals}]");
         return $"{{{string.Join(",", days)}}}";
     }
 }

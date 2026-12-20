@@ -8,7 +8,7 @@ public sealed class ProviderTariffTests
     public void Constructor_ValidValues_StoresTheTariff()
     {
         // Act
-        var tariff = new ProviderTariff("Example Fixed", 53.25m, 24.5m);
+        ProviderTariff tariff = new("Example Fixed", 53.25m, 24.5m);
 
         // Assert
         tariff.Name.ShouldBe("Example Fixed");
@@ -48,7 +48,7 @@ public sealed class ProviderTariffTests
         Action act = () => _ = new ProviderTariff("Example", -0.01m, 2m);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentOutOfRangeException>();
+        ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("standingChargePencePerDay");
         exception.ActualValue.ShouldBe(-0.01m);
     }
@@ -60,7 +60,7 @@ public sealed class ProviderTariffTests
         Action act = () => _ = new ProviderTariff("Example", 1m, -0.01m);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentOutOfRangeException>();
+        ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("unitRatePencePerKwh");
         exception.ActualValue.ShouldBe(-0.01m);
     }
@@ -69,7 +69,7 @@ public sealed class ProviderTariffTests
     public void Constructor_ZeroCharges_AcceptsTheBoundary()
     {
         // Act
-        var tariff = new ProviderTariff("Free", 0m, 0m);
+        ProviderTariff tariff = new("Free", 0m, 0m);
 
         // Assert
         tariff.StandingChargePencePerDay.ShouldBe(0m);
@@ -80,10 +80,10 @@ public sealed class ProviderTariffTests
     public void Constructor_HalfHourlyRates_StoresTheRateSchedule()
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(12.5m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(12.5m);
 
         // Act
-        var tariff = new ProviderTariff("Half-hourly", 62.9201m, rates);
+        ProviderTariff tariff = new("Half-hourly", 62.9201m, rates);
 
         // Assert
         tariff.StandingChargePencePerDay.ShouldBe(62.9201m);
@@ -110,14 +110,14 @@ public sealed class ProviderTariffTests
     public void Constructor_HalfHourlyRatesMissingDay_ThrowsArgumentException()
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(1m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
         rates.Remove(DayOfWeek.Monday);
 
         // Act
         Action act = () => _ = new ProviderTariff("Half-hourly", 50m, rates);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("halfHourlyPencePerKwhByDay");
         exception.Message.ShouldContain("Monday");
     }
@@ -126,7 +126,7 @@ public sealed class ProviderTariffTests
     public void Constructor_NullDayRates_ThrowsArgumentNullException()
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(1m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
         rates[DayOfWeek.Monday] = null!;
 
         // Act
@@ -143,14 +143,14 @@ public sealed class ProviderTariffTests
     public void Constructor_HalfHourlyRateCountOtherThan48_ThrowsArgumentException(int count)
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(1m);
-        rates[DayOfWeek.Monday] = Enumerable.Repeat(1m, count).ToArray();
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
+        rates[DayOfWeek.Monday] = [.. Enumerable.Repeat(1m, count)];
 
         // Act
         Action act = () => _ = new ProviderTariff("Half-hourly", 50m, rates);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("halfHourlyPencePerKwhByDay");
         exception.Message.ShouldContain("Monday");
         exception.Message.ShouldContain("48");
@@ -160,8 +160,8 @@ public sealed class ProviderTariffTests
     public void Constructor_NegativeHalfHourlyRate_ThrowsArgumentException()
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(1m);
-        var monday = Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay).ToArray();
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
+        decimal[] monday = [.. Enumerable.Repeat(1m, UsageProfile.IntervalsPerDay)];
         monday[12] = -0.01m;
         rates[DayOfWeek.Monday] = monday;
 
@@ -169,7 +169,7 @@ public sealed class ProviderTariffTests
         Action act = () => _ = new ProviderTariff("Half-hourly", 50m, rates);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("halfHourlyPencePerKwhByDay");
         exception.Message.ShouldContain("Monday");
         exception.Message.ShouldContain("negative");
@@ -179,8 +179,8 @@ public sealed class ProviderTariffTests
     public void Constructor_MutatingHalfHourlySourceArray_LeavesTariffUnchanged()
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(1m);
-        var tariff = new ProviderTariff("Half-hourly", 50m, rates);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
+        ProviderTariff tariff = new("Half-hourly", 50m, rates);
 
         // Act
         ((decimal[])rates[DayOfWeek.Monday])[0] = 99m;
@@ -194,11 +194,11 @@ public sealed class ProviderTariffTests
     public void Constructor_ReplacingHalfHourlySourceDay_LeavesTariffUnchanged()
     {
         // Arrange
-        var rates = ValidHalfHourlyRates(1m);
-        var tariff = new ProviderTariff("Half-hourly", 50m, rates);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
+        ProviderTariff tariff = new("Half-hourly", 50m, rates);
 
         // Act
-        rates[DayOfWeek.Monday] = Enumerable.Repeat(7m, UsageProfile.IntervalsPerDay).ToArray();
+        rates[DayOfWeek.Monday] = [.. Enumerable.Repeat(7m, UsageProfile.IntervalsPerDay)];
 
         // Assert
         tariff.HalfHourlyPencePerKwhByDay![DayOfWeek.Monday].ShouldBe(
@@ -209,8 +209,8 @@ public sealed class ProviderTariffTests
     public void HalfHourlyPencePerKwhByDay_ReturnedDayList_CannotBeMutated()
     {
         // Arrange
-        var tariff = new ProviderTariff("Half-hourly", 50m, ValidHalfHourlyRates(1m));
-        var monday = tariff.HalfHourlyPencePerKwhByDay![DayOfWeek.Monday];
+        ProviderTariff tariff = new("Half-hourly", 50m, ValidHalfHourlyRates(1m));
+        IReadOnlyList<decimal> monday = tariff.HalfHourlyPencePerKwhByDay![DayOfWeek.Monday];
 
         // Act
         Action act = () => ((IList<decimal>)monday)[0] = 2m;
@@ -223,12 +223,12 @@ public sealed class ProviderTariffTests
     public void HalfHourlyPencePerKwhByDay_ReturnedView_CannotBeMutated()
     {
         // Arrange
-        var tariff = new ProviderTariff("Half-hourly", 50m, ValidHalfHourlyRates(1m));
-        var view = tariff.HalfHourlyPencePerKwhByDay!;
+        ProviderTariff tariff = new("Half-hourly", 50m, ValidHalfHourlyRates(1m));
+        IReadOnlyDictionary<DayOfWeek, IReadOnlyList<decimal>> view = tariff.HalfHourlyPencePerKwhByDay!;
 
         // Act
         Action act = () => ((IDictionary<DayOfWeek, IReadOnlyList<decimal>>)view)[DayOfWeek.Monday] =
-            Enumerable.Repeat(2m, UsageProfile.IntervalsPerDay).ToArray();
+            [.. Enumerable.Repeat(2m, UsageProfile.IntervalsPerDay)];
 
         // Assert
         act.ShouldThrow<NotSupportedException>();
@@ -236,10 +236,11 @@ public sealed class ProviderTariffTests
 
     private static Dictionary<DayOfWeek, IReadOnlyList<decimal>> ValidHalfHourlyRates(decimal rate)
     {
-        var rates = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            rates[day] = Enumerable.Repeat(rate, UsageProfile.IntervalsPerDay).ToArray();
+            decimal[] values = [.. Enumerable.Repeat(rate, UsageProfile.IntervalsPerDay)];
+            rates[day] = values;
         }
 
         return rates;

@@ -33,11 +33,11 @@ internal static class CliArgumentsParser
         string? usagePath = null;
         string? providersPath = null;
         int? year = null;
-        var format = OutputFormat.Table;
+        OutputFormat format = OutputFormat.Table;
 
-        for (var index = 0; index < args.Length; index++)
+        for (int index = 0; index < args.Length; index++)
         {
-            var option = args[index];
+            string option = args[index];
             switch (option)
             {
                 case "--help":
@@ -58,7 +58,7 @@ internal static class CliArgumentsParser
 
                     break;
                 case "--year":
-                    if (!TryReadValue(args, ref index, out var yearText))
+                    if (!TryReadValue(args, ref index, out string? yearText))
                     {
                         return Error($"Option '{option}' requires a value.");
                     }
@@ -67,7 +67,7 @@ internal static class CliArgumentsParser
                             yearText,
                             NumberStyles.None,
                             CultureInfo.InvariantCulture,
-                            out var parsedYear)
+                            out int parsedYear)
                         || parsedYear is < 1 or > 9999)
                     {
                         return Error("Year must be an integer between 1 and 9999.");
@@ -76,7 +76,7 @@ internal static class CliArgumentsParser
                     year = parsedYear;
                     break;
                 case "--format":
-                    if (!TryReadValue(args, ref index, out var formatText))
+                    if (!TryReadValue(args, ref index, out string? formatText))
                     {
                         return Error($"Option '{option}' requires a value.");
                     }

@@ -8,7 +8,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_RequiredOptions_ReturnsDefaultArguments()
     {
         // Act
-        var result = CliArgumentsParser.Parse(["--usage", "usage.json", "--providers", "providers.json"]);
+        CliParseResult result = CliArgumentsParser.Parse(["--usage", "usage.json", "--providers", "providers.json"]);
 
         // Assert
         result.ShowHelp.ShouldBeFalse();
@@ -21,7 +21,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_OptionalOptions_ReturnsConfiguredArguments()
     {
         // Act
-        var result = CliArgumentsParser.Parse(
+        CliParseResult result = CliArgumentsParser.Parse(
         [
             "--usage", "usage.json",
             "--providers", "providers.json",
@@ -38,7 +38,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_TableFormat_ReturnsTableArguments()
     {
         // Act
-        var result = CliArgumentsParser.Parse(
+        CliParseResult result = CliArgumentsParser.Parse(
             ["--usage", "usage.json", "--providers", "providers.json", "--format", "TABLE"]);
 
         // Assert
@@ -53,7 +53,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_HelpFlag_RequestsHelp(string helpFlag)
     {
         // Act
-        var result = CliArgumentsParser.Parse([helpFlag]);
+        CliParseResult result = CliArgumentsParser.Parse([helpFlag]);
 
         // Assert
         result.ShowHelp.ShouldBeTrue();
@@ -75,7 +75,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_UnknownArgument_ReturnsError()
     {
         // Act
-        var result = CliArgumentsParser.Parse(["--bogus"]);
+        CliParseResult result = CliArgumentsParser.Parse(["--bogus"]);
 
         // Assert
         result.Error.ShouldBe("Unknown argument '--bogus'.");
@@ -92,7 +92,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_WhenOptionHasNoValue_ReturnsError(string option)
     {
         // Act
-        var result = CliArgumentsParser.Parse([option]);
+        CliParseResult result = CliArgumentsParser.Parse([option]);
 
         // Assert
         result.Error.ShouldBe($"Option '{option}' requires a value.");
@@ -106,7 +106,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_InvalidYear_ReturnsError(string year)
     {
         // Act
-        var result = CliArgumentsParser.Parse(
+        CliParseResult result = CliArgumentsParser.Parse(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", year]);
 
         // Assert
@@ -120,7 +120,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_BoundaryYear_ReturnsArguments(string yearText, int expectedYear)
     {
         // Act
-        var result = CliArgumentsParser.Parse(
+        CliParseResult result = CliArgumentsParser.Parse(
             ["--usage", "usage.json", "--providers", "providers.json", "--year", yearText]);
 
         // Assert
@@ -132,7 +132,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_InvalidFormat_ReturnsError()
     {
         // Act
-        var result = CliArgumentsParser.Parse(
+        CliParseResult result = CliArgumentsParser.Parse(
             ["--usage", "usage.json", "--providers", "providers.json", "--format", "xml"]);
 
         // Assert
@@ -143,7 +143,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_MissingUsage_ReturnsError()
     {
         // Act
-        var result = CliArgumentsParser.Parse(["--providers", "providers.json"]);
+        CliParseResult result = CliArgumentsParser.Parse(["--providers", "providers.json"]);
 
         // Assert
         result.Error.ShouldBe("Missing required option '--usage <path>'.");
@@ -153,7 +153,7 @@ public sealed class CliArgumentsParserTests
     public void Parse_MissingProviders_ReturnsError()
     {
         // Act
-        var result = CliArgumentsParser.Parse(["--usage", "usage.json"]);
+        CliParseResult result = CliArgumentsParser.Parse(["--usage", "usage.json"]);
 
         // Assert
         result.Error.ShouldBe("Missing required option '--providers <path>'.");
@@ -163,7 +163,7 @@ public sealed class CliArgumentsParserTests
     public void HelpText_ListsDocumentedUsageAndOptions()
     {
         // Act
-        var helpText = CliArgumentsParser.HelpText;
+        string helpText = CliArgumentsParser.HelpText;
 
         // Assert
         helpText.ShouldBe(

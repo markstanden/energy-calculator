@@ -10,17 +10,17 @@ public sealed class ProgramTests
     public void Main_Help_PrintsHelpText()
     {
         // Arrange
-        var originalOut = Console.Out;
-        var originalError = Console.Error;
-        using var output = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        using var error = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        TextWriter originalOut = Console.Out;
+        TextWriter originalError = Console.Error;
+        using StringWriter output = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using StringWriter error = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
         Console.SetOut(output);
         Console.SetError(error);
 
         // Act & Assert
         try
         {
-            var exitCode = Program.Main(["--help"]);
+            int exitCode = Program.Main(["--help"]);
 
             exitCode.ShouldBe(0);
             output.ToString().ShouldBe(CliArgumentsParser.HelpText + "\n");

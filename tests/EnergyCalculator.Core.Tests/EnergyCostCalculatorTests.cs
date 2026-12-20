@@ -4,17 +4,17 @@ namespace EnergyCalculator.Core.Tests;
 
 public sealed class EnergyCostCalculatorTests
 {
-    private static readonly ProviderTariff StandardTariff = new("Example Fixed", 50m, 10m);
+    private static readonly ProviderTariff _standardTariff = new("Example Fixed", 50m, 10m);
 
     [Fact]
     public void Compare_For2026_ReturnsTwelveCalendarMonths()
     {
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2026);
 
         // Assert
         result.Year.ShouldBe(2026);
-        var provider = result.Providers.ShouldHaveSingleItem();
+        ProviderCostBreakdown provider = result.Providers.ShouldHaveSingleItem();
         provider.ProviderName.ShouldBe("Example Fixed");
         provider.Months.Select(month => month.Month).ShouldBe(Enumerable.Range(1, 12));
         provider.Months.Select(month => month.Days).ShouldBe(
@@ -25,10 +25,10 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_ForJanuary_ReturnsExpectedMonthlyCost()
     {
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2026);
 
         // Assert
-        var january = result.Providers.ShouldHaveSingleItem().Months[0];
+        MonthlyCost january = result.Providers.ShouldHaveSingleItem().Months[0];
         january.ShouldBe(new MonthlyCost(1, 31, 1488m, 15.50m, 148.80m, 164.30m));
     }
 
@@ -36,10 +36,10 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_ForLeapYearFebruary_UsesTwentyNineDays()
     {
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], 2024);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2024);
 
         // Assert
-        var february = result.Providers.ShouldHaveSingleItem().Months[1];
+        MonthlyCost february = result.Providers.ShouldHaveSingleItem().Months[1];
         february.ShouldBe(new MonthlyCost(2, 29, 1392m, 14.50m, 139.20m, 153.70m));
     }
 
@@ -47,10 +47,10 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_ForFullYear_SumsMonthlyCostsIntoAnnualTotals()
     {
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2026);
 
         // Assert
-        var provider = result.Providers.ShouldHaveSingleItem();
+        ProviderCostBreakdown provider = result.Providers.ShouldHaveSingleItem();
         provider.AnnualStandingChargePounds.ShouldBe(182.50m);
         provider.AnnualUsageCostPounds.ShouldBe(1752.00m);
         provider.AnnualTotalPounds.ShouldBe(1934.50m);
@@ -60,14 +60,14 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_MultipleProviders_ReturnsEachProviderInInputOrder()
     {
         // Arrange
-        var providers = new ProviderTariff[]
-        {
+        ProviderTariff[] providers =
+        [
             new("First", 50m, 10m),
             new("Second", 60m, 8m),
-        };
+        ];
 
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(1m), providers, 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), providers, 2026);
 
         // Assert
         result.Providers.Select(provider => provider.ProviderName).ShouldBe(["First", "Second"]);
@@ -79,12 +79,12 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_HalfHourlyRates_ChargesEachSlotRate()
     {
         // Arrange
-        var usageDays = CreateUsageDays(0m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> usageDays = CreateUsageDays(0m);
         usageDays[DayOfWeek.Monday] = [1m, 2m, .. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay - 2)];
-        var tariff = new ProviderTariff("Half-hourly", 0m, CreateHalfHourlyRates(10m, 20m));
+        ProviderTariff tariff = new("Half-hourly", 0m, CreateHalfHourlyRates(10m, 20m));
 
         // Act
-        var result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
 
         // Assert
         result.Providers.ShouldHaveSingleItem().Months[0]
@@ -95,12 +95,12 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_HalfHourlyRates_SumsAnnualUsageCost()
     {
         // Arrange
-        var usageDays = CreateUsageDays(0m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> usageDays = CreateUsageDays(0m);
         usageDays[DayOfWeek.Monday] = [1m, 2m, .. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay - 2)];
-        var tariff = new ProviderTariff("Half-hourly", 0m, CreateHalfHourlyRates(10m, 20m));
+        ProviderTariff tariff = new("Half-hourly", 0m, CreateHalfHourlyRates(10m, 20m));
 
         // Act
-        var result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
 
         // Assert
         result.Providers.ShouldHaveSingleItem().AnnualUsageCostPounds.ShouldBe(26.00m);
@@ -110,12 +110,12 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_FractionalUsagePence_RoundsHalfAwayFromZero()
     {
         // Arrange
-        var usage = CreateUsageDays(0m);
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> usage = CreateUsageDays(0m);
         usage[DayOfWeek.Monday] = [1m, .. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay - 1)];
-        var tariff = new ProviderTariff("Rounding", 0m, 0.125m);
+        ProviderTariff tariff = new("Rounding", 0m, 0.125m);
 
         // Act
-        var result = EnergyCostCalculator.Compare(new UsageProfile(usage), [tariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(new UsageProfile(usage), [tariff], 2026);
 
         // Assert
         result.Providers.ShouldHaveSingleItem().Months[0].UsageCostPounds.ShouldBe(0.01m);
@@ -125,10 +125,10 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_FractionalStandingPence_RoundsHalfAwayFromZero()
     {
         // Arrange
-        var tariff = new ProviderTariff("Rounding", 0.15m, 0m);
+        ProviderTariff tariff = new("Rounding", 0.15m, 0m);
 
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(0m), [tariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(0m), [tariff], 2026);
 
         // Assert
         result.Providers.ShouldHaveSingleItem().Months[3].StandingChargePounds.ShouldBe(0.05m);
@@ -138,19 +138,19 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_DistinctWeekdayProfiles_MapsEachWeekdayOccurrence()
     {
         // Arrange
-        var usageDays = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        var rateDays = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> usageDays = [];
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rateDays = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            var value = (decimal)((int)day + 1);
-            usageDays[day] = Enumerable.Repeat(value, UsageProfile.IntervalsPerDay).ToArray();
-            rateDays[day] = Enumerable.Repeat(value, UsageProfile.IntervalsPerDay).ToArray();
+            decimal value = (decimal)((int)day + 1);
+            usageDays[day] = [.. Enumerable.Repeat(value, UsageProfile.IntervalsPerDay)];
+            rateDays[day] = [.. Enumerable.Repeat(value, UsageProfile.IntervalsPerDay)];
         }
 
-        var tariff = new ProviderTariff("Half-hourly", 0m, rateDays);
+        ProviderTariff tariff = new("Half-hourly", 0m, rateDays);
 
         // Act
-        var result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
 
         // Assert
         result.Providers.ShouldHaveSingleItem().Months[2]
@@ -161,19 +161,19 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_FractionalComponents_RoundsBeforeSumming()
     {
         // Arrange
-        var usageDays = CreateUsageDays(0m);
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> usageDays = CreateUsageDays(0m);
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
             usageDays[day] = [1m, .. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay - 1)];
         }
 
-        var tariff = new ProviderTariff("Rounding", 0.15m, 0.15m);
+        ProviderTariff tariff = new("Rounding", 0.15m, 0.15m);
 
         // Act
-        var result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(new UsageProfile(usageDays), [tariff], 2026);
 
         // Assert
-        var provider = result.Providers.ShouldHaveSingleItem();
+        ProviderCostBreakdown provider = result.Providers.ShouldHaveSingleItem();
         provider.Months[3].ShouldBe(new MonthlyCost(4, 30, 30m, 0.05m, 0.05m, 0.10m));
         provider.AnnualStandingChargePounds.ShouldBe(0.59m);
         provider.AnnualUsageCostPounds.ShouldBe(0.59m);
@@ -184,7 +184,7 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_NullUsage_ThrowsArgumentNullException()
     {
         // Act
-        Action act = () => _ = EnergyCostCalculator.Compare(null!, [StandardTariff], 2026);
+        Action act = () => _ = EnergyCostCalculator.Compare(null!, [_standardTariff], 2026);
 
         // Assert
         act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe("usage");
@@ -207,7 +207,7 @@ public sealed class EnergyCostCalculatorTests
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [], 2026);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("providers");
         exception.Message.ShouldContain("At least one");
     }
@@ -239,7 +239,7 @@ public sealed class EnergyCostCalculatorTests
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), providers, 2026);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("providers");
         exception.Message.ShouldContain("Duplicate provider name");
     }
@@ -251,10 +251,10 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_YearOutOfRange_ThrowsArgumentOutOfRangeException(int year)
     {
         // Act
-        Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], year);
+        Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], year);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentOutOfRangeException>();
+        ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("year");
         exception.ActualValue.ShouldBe(year);
     }
@@ -266,7 +266,7 @@ public sealed class EnergyCostCalculatorTests
     public void Compare_BoundaryYear_ReturnsTwelveMonths(int year)
     {
         // Act
-        var result = EnergyCostCalculator.Compare(CreateUsage(1m), [StandardTariff], year);
+        EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], year);
 
         // Assert
         result.Providers.ShouldHaveSingleItem().Months.Count.ShouldBe(12);
@@ -283,7 +283,7 @@ public sealed class EnergyCostCalculatorTests
         ];
 
         // Act
-        var result = EnergyCostCalculator.CompareScenarios(scenarios, [StandardTariff], 2026);
+        EnergyScenariosReport result = EnergyCostCalculator.CompareScenarios(scenarios, [_standardTariff], 2026);
 
         // Assert
         result.Year.ShouldBe(2026);
@@ -298,7 +298,7 @@ public sealed class EnergyCostCalculatorTests
     public void CompareScenarios_NullScenarios_ThrowsArgumentNullException()
     {
         // Act
-        Action act = () => _ = EnergyCostCalculator.CompareScenarios(null!, [StandardTariff], 2026);
+        Action act = () => _ = EnergyCostCalculator.CompareScenarios(null!, [_standardTariff], 2026);
 
         // Assert
         act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe("scenarios");
@@ -321,10 +321,10 @@ public sealed class EnergyCostCalculatorTests
     public void CompareScenarios_NoScenarios_ThrowsArgumentException()
     {
         // Act
-        Action act = () => _ = EnergyCostCalculator.CompareScenarios([], [StandardTariff], 2026);
+        Action act = () => _ = EnergyCostCalculator.CompareScenarios([], [_standardTariff], 2026);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("scenarios");
         exception.Message.ShouldContain("At least one usage scenario");
     }
@@ -336,7 +336,7 @@ public sealed class EnergyCostCalculatorTests
         UsageScenario[] scenarios = [null!];
 
         // Act
-        Action act = () => _ = EnergyCostCalculator.CompareScenarios(scenarios, [StandardTariff], 2026);
+        Action act = () => _ = EnergyCostCalculator.CompareScenarios(scenarios, [_standardTariff], 2026);
 
         // Assert
         act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe("scenarios");
@@ -353,10 +353,10 @@ public sealed class EnergyCostCalculatorTests
         ];
 
         // Act
-        Action act = () => _ = EnergyCostCalculator.CompareScenarios(scenarios, [StandardTariff], 2026);
+        Action act = () => _ = EnergyCostCalculator.CompareScenarios(scenarios, [_standardTariff], 2026);
 
         // Assert
-        var exception = act.ShouldThrow<ArgumentException>();
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("scenarios");
         exception.Message.ShouldContain("Duplicate scenario name");
     }
@@ -366,10 +366,10 @@ public sealed class EnergyCostCalculatorTests
 
     private static Dictionary<DayOfWeek, IReadOnlyList<decimal>> CreateUsageDays(decimal intervalKwh)
     {
-        var days = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            days[day] = Enumerable.Repeat(intervalKwh, UsageProfile.IntervalsPerDay).ToArray();
+            days[day] = [.. Enumerable.Repeat(intervalKwh, UsageProfile.IntervalsPerDay)];
         }
 
         return days;
@@ -379,10 +379,10 @@ public sealed class EnergyCostCalculatorTests
         decimal firstSlot,
         decimal secondSlot)
     {
-        var rates = new Dictionary<DayOfWeek, IReadOnlyList<decimal>>();
-        foreach (var day in Enum.GetValues<DayOfWeek>())
+        Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = [];
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
         {
-            var dayRates = Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay).ToArray();
+            decimal[] dayRates = [.. Enumerable.Repeat(0m, UsageProfile.IntervalsPerDay)];
             dayRates[0] = firstSlot;
             dayRates[1] = secondSlot;
             rates[day] = dayRates;
