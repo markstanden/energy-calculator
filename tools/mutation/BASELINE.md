@@ -11,8 +11,8 @@ Audit commands: `./tools/mutation/run.sh` (Stryker.NET) and
 
 | Target   | Created | Ignored | Tested | Killed | Survived | Timeout | No coverage | Errors | Score |
 | -------- | ------: | ------: | -----: | -----: | -------: | ------: | ----------: | -----: | ----: |
-| Core     |     136 |      32 |    104 |     96 |        4 |       0 |           0 |      4 | 96.00 |
-| Adapters |     131 |      25 |    106 |     90 |        4 |       0 |           0 |     12 | 95.74 |
+| Core     |     136 |      32 |    104 |     98 |        2 |       0 |           0 |      4 | 98.00 |
+| Adapters |     124 |      23 |    101 |     87 |        2 |       0 |           0 |     12 | 97.75 |
 | Cli      |      83 |      11 |     72 |     60 |        2 |       1 |           0 |      9 | 96.83 |
 
 Ignored mutants are skipped before the test run; errors are excluded from

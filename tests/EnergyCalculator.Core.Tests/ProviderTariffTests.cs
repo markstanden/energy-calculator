@@ -51,6 +51,7 @@ public sealed class ProviderTariffTests
         ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("standingChargePencePerDay");
         exception.ActualValue.ShouldBe(-0.01m);
+        exception.Message.ShouldContain("must not be negative");
     }
 
     [Fact]
@@ -63,6 +64,7 @@ public sealed class ProviderTariffTests
         ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("unitRatePencePerKwh");
         exception.ActualValue.ShouldBe(-0.01m);
+        exception.Message.ShouldContain("must not be negative");
     }
 
     [Fact]

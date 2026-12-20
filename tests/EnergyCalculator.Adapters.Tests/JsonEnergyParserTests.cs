@@ -108,7 +108,9 @@ public sealed class JsonEnergyParserTests
         Action act = () => _ = JsonEnergyParser.ParseUsage(json);
 
         // Assert
-        act.ShouldThrow<FormatException>().Message.ShouldContain("Funday");
+        FormatException exception = act.ShouldThrow<FormatException>();
+        exception.Message.ShouldContain("Usage scenario 'Broken'");
+        exception.Message.ShouldContain("Funday");
     }
 
     [Fact]
@@ -317,7 +319,9 @@ public sealed class JsonEnergyParserTests
         Action act = () => _ = JsonEnergyParser.ParseProviders(json);
 
         // Assert
-        act.ShouldThrow<FormatException>().Message.ShouldContain("Funday");
+        FormatException exception = act.ShouldThrow<FormatException>();
+        exception.Message.ShouldContain("Provider 'Broken' rates");
+        exception.Message.ShouldContain("Funday");
     }
 
     [Fact]

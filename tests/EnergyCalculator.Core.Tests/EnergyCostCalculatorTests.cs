@@ -257,6 +257,7 @@ public sealed class EnergyCostCalculatorTests
         ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("year");
         exception.ActualValue.ShouldBe(year);
+        exception.Message.ShouldContain("between 1 and 9999");
     }
 
     // Why not use property here: both ends of the supported DateOnly year range are fixed boundaries.
