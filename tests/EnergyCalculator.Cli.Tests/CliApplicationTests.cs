@@ -36,7 +36,7 @@ public sealed class CliApplicationTests
         """;
 
     [Fact]
-    public void Run_TableFormat_SucceedsWithBreakdown()
+    public void Run_TableFormat_WritesBreakdown()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -62,7 +62,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_JsonFormat_SucceedsWithJsonBreakdown()
+    public void Run_JsonFormat_WritesJsonBreakdown()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
