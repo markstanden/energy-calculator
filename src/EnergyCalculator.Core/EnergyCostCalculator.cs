@@ -50,18 +50,16 @@ public static class EnergyCostCalculator
                 "Year must be between 1 and 9999.");
         }
 
-        List<string> seenNames = [];
+        HashSet<string> seenNames = Enumerable.Empty<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (ProviderTariff provider in providers)
         {
             ArgumentNullException.ThrowIfNull(provider, nameof(providers));
-            if (seenNames.Contains(provider.Name, StringComparer.OrdinalIgnoreCase))
+            if (!seenNames.Add(provider.Name))
             {
                 throw new ArgumentException(
                     $"Duplicate provider name '{provider.Name}'.",
                     nameof(providers));
             }
-
-            seenNames.Add(provider.Name);
         }
 
         (int Month, int Days, decimal TotalKwh)[] months = new (int Month, int Days, decimal TotalKwh)[12];
@@ -112,19 +110,18 @@ public static class EnergyCostCalculator
                 nameof(scenarios));
         }
 
-        List<string> seenNames = [];
+        HashSet<string> seenNames = Enumerable.Empty<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         List<ScenarioCostComparison> comparisons = [];
         foreach (UsageScenario scenario in scenarios)
         {
             ArgumentNullException.ThrowIfNull(scenario, nameof(scenarios));
-            if (seenNames.Contains(scenario.Name, StringComparer.OrdinalIgnoreCase))
+            if (!seenNames.Add(scenario.Name))
             {
                 throw new ArgumentException(
                     $"Duplicate scenario name '{scenario.Name}'.",
                     nameof(scenarios));
             }
 
-            seenNames.Add(scenario.Name);
             comparisons.Add(new ScenarioCostComparison(
                 scenario.Name,
                 Compare(scenario.Profile, providers, year)));
