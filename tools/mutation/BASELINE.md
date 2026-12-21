@@ -17,11 +17,11 @@ the score.
 
 ## Script audit
 
-- **Scope:** 18 source files, 1049 mutants.
+- **Scope:** 18 source files, 1050 mutants.
 - **Test selection:** 21 test files.
-- **Result:** 1025 killed, 17 survived, 5 timeout, 0 no coverage, 2 errors.
+- **Result:** 1026 killed, 17 survived, 5 timeout, 0 no coverage, 2 errors.
 - **Scores:** 98.38% total, 98.38% covered, 97.90% strict kills (timeouts excluded).
-- **Dry-run net:** 361 ms (the timeout comparison input).
+- **Dry-run net:** 363 ms (the timeout comparison input).
 - **Timeout fan-out:** coveredBy median 2, p90 5, max 5 (n=5).
 
 | Module              |  Mutants |   Killed | Survived | Timeout | No cov |      Score |    Covered | Survivor lines | Covered survivor lines |
@@ -34,7 +34,7 @@ the score.
 | `process.mts`       |       17 |       17 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
 | `random.mts`        |        1 |        1 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
 | `subprocess.mts`    |       23 |       22 |        0 |       1 |      0 |    100.00% |    100.00% |              0 |                      0 |
-| `scripts/core`      |      952 |      930 |       16 |       4 |      0 |     98.32% |     98.32% |             13 |                     13 |
+| `scripts/core`      |      953 |      931 |       16 |       4 |      0 |     98.32% |     98.32% |             13 |                     13 |
 | `clean.mts`         |      133 |      129 |        4 |       0 |      0 |     96.99% |     96.99% |              3 |                      3 |
 | `command.mts`       |        2 |        2 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
 | `dev-setup.mts`     |      510 |      505 |        5 |       0 |      0 |     99.02% |     99.02% |              5 |                      5 |
@@ -45,8 +45,8 @@ the score.
 | `property-seed.mts` |       23 |       21 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
 | `tool-bin.mts`      |       11 |       11 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
 | `tree.mts`          |       28 |       26 |        0 |       2 |      0 |    100.00% |    100.00% |              0 |                      0 |
-| `verify.mts`        |       78 |       77 |        1 |       0 |      0 |     98.72% |     98.72% |              1 |                      1 |
-| **All**             | **1049** | **1025** |   **17** |   **5** |  **0** | **98.38%** | **98.38%** |          **—** |                  **—** |
+| `verify.mts`        |       79 |       78 |        1 |       0 |      0 |     98.73% |     98.73% |              1 |                      1 |
+| **All**             | **1050** | **1026** |   **17** |   **5** |  **0** | **98.38%** | **98.38%** |          **—** |                  **—** |
 
 Survivors are audit follow-up, not a gate failure; triage by survivor cluster
 rather than relying on the aggregate score alone.
