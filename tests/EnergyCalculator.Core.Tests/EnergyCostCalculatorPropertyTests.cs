@@ -21,7 +21,7 @@ public sealed class EnergyCostCalculatorPropertyTests
     /// usage costs, and the annual totals equal the monthly sums.
     /// </summary>
     [Property(Arbitrary = [typeof(EnergyArbitraries)])]
-    public void Compare_ForAnyValidInputs_ReconcilesMonthlyAndAnnualTotals(EnergyCostInput input)
+    public static void Compare_ForAnyValidInputs_ReconcilesMonthlyAndAnnualTotals(EnergyCostInput input)
     {
         // Act
         EnergyCostComparison comparison = EnergyCostCalculator.Compare(input.Usage, input.Providers, input.Year);

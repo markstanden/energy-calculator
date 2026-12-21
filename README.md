@@ -83,8 +83,8 @@ See [`RULES.md`](RULES.md) for the full validation and rounding contract.
 | Run script tests                                    | `npm test`                                         |
 | Typecheck scripts                                   | `npm run typecheck`                                |
 | Script coverage report                              | `npm run test:coverage`                            |
-| .NET mutation audit (audit-only)                    | `./tools/mutation/run.sh`                          |
-| Script mutation audit (audit-only)                  | `npm --prefix tools/mutation run mutation:scripts` |
+| Full mutation audit (audit-only)                    | `MUTATION_CONCURRENCY=16 mutation-harness audit`   |
+| Script mutation audit (StrykerJS only, audit-only)  | `npm --prefix tools/mutation run mutation:scripts` |
 | Build                                               | `dotnet build`                                     |
 
 `.defined.json` owns the gate configuration: the pinned image, seeded gate-owned
@@ -97,9 +97,11 @@ never duplicate the coverage floors in the csproj or package scripts.
 
 Property tests use FsCheck in the .NET test projects and fast-check in the
 `*.property.test.mts` script files, with the package seed channel. Mutation is an
-audit, not a gate check: Stryker.NET via `.config/dotnet-tools.json` and
-`tools/mutation/run.sh` (one config per `src` project); StrykerJS via the private
-`tools/mutation/package.json` (`mutation:scripts:dry`, `mutation:scripts`). See
+audit, not a gate check: the shared `mutation-harness` host launcher runs the
+pinned .NET image with coverage, the three Stryker.NET targets
+(`.config/dotnet-tools.json`, one config per `src` project) and the private
+StrykerJS harness (`tools/mutation/package.json`, `mutation:scripts:dry`,
+`mutation:scripts`), then writes the summary and baseline. See
 `tools/mutation/README.md`.
 
 The pre-commit hook verifies formatting on every commit. CI runs the managed
@@ -125,8 +127,9 @@ coverage reports; `.sonarlint/connectedMode.json` binds the IDE to the project
 - `scripts/core/` — pure `.mts` decisions and orchestrators (no Node built-ins)
 - `scripts/adapters/` — one-capability `.mts` effect adapters
 - `scripts/lib/` — thin entry wiring behind the `scripts/*.sh` wrappers
-- `tools/mutation/` — Stryker.NET configs + `run.sh` and the private StrykerJS
-  harness; reports under the gitignored `.mutation-testing/`
+- `tools/mutation/` — `mutation-harness.config.json`, Stryker.NET configs,
+  `scope.json`, `verify-config.mjs` and the private StrykerJS harness; reports
+  under the gitignored `.mutation-testing/`
 - `.config/dotnet-tools.json` — pinned local tools (Roslyn LSP, dotnet-stryker)
 - `.defined.json` — `defined` gate configuration, purity frontier and coverage
   floors
@@ -147,5 +150,5 @@ go-to-definition, find-references, and hover.
 
 See `.env.example`. `dev-setup.sh` creates `.env` from it, and the build/test
 scripts source it when present. Overrides include `FORMAT_ANALYZER_SEVERITY` and
-`FORMAT_APPLY`. Coverage floors live in `.defined.json`; mutation thresholds and
-scope live in `tools/mutation/`.
+`FORMAT_APPLY`. Coverage floors live in `.defined.json`; mutation config, image
+pin, thresholds, scope and container overrides live in `tools/mutation/`.

@@ -36,7 +36,7 @@ public sealed class CliApplicationTests
         """;
 
     [Fact]
-    public void Run_TableFormat_WritesBreakdown()
+    public static void Run_TableFormat_WritesBreakdown()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -62,7 +62,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_JsonFormat_WritesJsonBreakdown()
+    public static void Run_JsonFormat_WritesJsonBreakdown()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -92,7 +92,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_MissingYear_UsesClockYear()
+    public static void Run_MissingYear_UsesClockYear()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -113,7 +113,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_Help_PrintsHelpToStdout()
+    public static void Run_Help_PrintsHelpToStdout()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -130,7 +130,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_InvalidArguments_ReportsUsageError()
+    public static void Run_InvalidArguments_ReportsUsageError()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -153,7 +153,7 @@ public sealed class CliApplicationTests
     [InlineData("unauthorized", "denied")]
     [InlineData("format", "Usage JSON is not valid JSON.")]
     [InlineData("argument", "must not be negative")]
-    public void Run_InputFailure_ReportsErrorToStderr(string failure, string expectedDetail)
+    public static void Run_InputFailure_ReportsErrorToStderr(string failure, string expectedDetail)
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -211,7 +211,7 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
-    public void Run_OverflowingCharge_ReportsErrorToStderr()
+    public static void Run_OverflowingCharge_ReportsErrorToStderr()
     {
         // Arrange
         using StringWriter stdout = new(CultureInfo.InvariantCulture) { NewLine = "\n" };

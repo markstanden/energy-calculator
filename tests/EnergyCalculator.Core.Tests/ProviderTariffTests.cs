@@ -5,7 +5,7 @@ namespace EnergyCalculator.Core.Tests;
 public sealed class ProviderTariffTests
 {
     [Fact]
-    public void Constructor_ValidValues_StoresTheTariff()
+    public static void Constructor_ValidValues_StoresTheTariff()
     {
         // Act
         ProviderTariff tariff = new("Example Fixed", 53.25m, 24.5m);
@@ -42,7 +42,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_NegativeStandingCharge_ThrowsArgumentOutOfRangeException()
+    public static void Constructor_NegativeStandingCharge_ThrowsArgumentOutOfRangeException()
     {
         // Act
         Action act = () => _ = new ProviderTariff("Example", -0.01m, 2m);
@@ -55,7 +55,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_NegativeUnitRate_ThrowsArgumentOutOfRangeException()
+    public static void Constructor_NegativeUnitRate_ThrowsArgumentOutOfRangeException()
     {
         // Act
         Action act = () => _ = new ProviderTariff("Example", 1m, -0.01m);
@@ -68,7 +68,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_ZeroCharges_AcceptsTheBoundary()
+    public static void Constructor_ZeroCharges_AcceptsTheBoundary()
     {
         // Act
         ProviderTariff tariff = new("Free", 0m, 0m);
@@ -79,7 +79,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_HalfHourlyRates_StoresTheRateSchedule()
+    public static void Constructor_HalfHourlyRates_StoresTheRateSchedule()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(12.5m);
@@ -109,7 +109,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_HalfHourlyRatesMissingDay_ThrowsArgumentException()
+    public static void Constructor_HalfHourlyRatesMissingDay_ThrowsArgumentException()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
@@ -142,7 +142,7 @@ public sealed class ProviderTariffTests
     [Theory]
     [InlineData(47)]
     [InlineData(49)]
-    public void Constructor_HalfHourlyRateCountOtherThan48_ThrowsArgumentException(int count)
+    public static void Constructor_HalfHourlyRateCountOtherThan48_ThrowsArgumentException(int count)
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
@@ -159,7 +159,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_NegativeHalfHourlyRate_ThrowsArgumentException()
+    public static void Constructor_NegativeHalfHourlyRate_ThrowsArgumentException()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
@@ -178,7 +178,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_MutatingHalfHourlySourceArray_LeavesTariffUnchanged()
+    public static void Constructor_MutatingHalfHourlySourceArray_LeavesTariffUnchanged()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
@@ -193,7 +193,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void Constructor_ReplacingHalfHourlySourceDay_LeavesTariffUnchanged()
+    public static void Constructor_ReplacingHalfHourlySourceDay_LeavesTariffUnchanged()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> rates = ValidHalfHourlyRates(1m);
@@ -208,7 +208,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void HalfHourlyPencePerKwhByDay_ReturnedDayList_CannotBeMutated()
+    public static void HalfHourlyPencePerKwhByDay_ReturnedDayList_CannotBeMutated()
     {
         // Arrange
         ProviderTariff tariff = new("Half-hourly", 50m, ValidHalfHourlyRates(1m));
@@ -222,7 +222,7 @@ public sealed class ProviderTariffTests
     }
 
     [Fact]
-    public void HalfHourlyPencePerKwhByDay_ReturnedView_CannotBeMutated()
+    public static void HalfHourlyPencePerKwhByDay_ReturnedView_CannotBeMutated()
     {
         // Arrange
         ProviderTariff tariff = new("Half-hourly", 50m, ValidHalfHourlyRates(1m));

@@ -1,53 +1,52 @@
 # Mutation audit baseline
 
-Generated from the Stryker JSON reports under `.mutation-testing/` by
-`npm --prefix tools/mutation run mutation:baseline`. Raw reports remain
-gitignored; compare later audits against these counts.
-
-Audit commands: `./tools/mutation/run.sh` (Stryker.NET) and
-`npm --prefix tools/mutation run mutation:scripts` (StrykerJS).
+Generated from the Stryker JSON reports, fresh lcov and run log under `.mutation-testing/`
+by the mutation-harness engine. Raw reports remain gitignored; compare
+later audits against these counts.
 
 ## .NET audit
 
 | Target   | Created | Ignored | Tested | Killed | Survived | Timeout | No coverage | Errors | Score |
 | -------- | ------: | ------: | -----: | -----: | -------: | ------: | ----------: | -----: | ----: |
-| Core     |     136 |      32 |    104 |     98 |        2 |       0 |           0 |      4 | 98.00 |
-| Adapters |     124 |      23 |    101 |     87 |        2 |       0 |           0 |     12 | 97.75 |
-| Cli      |      83 |      11 |     72 |     60 |        2 |       1 |           0 |      9 | 96.83 |
+| Core     |     144 |      36 |    108 |    102 |        2 |       0 |           0 |      4 | 98.08 |
+| Adapters |     124 |      23 |    101 |     86 |        3 |       0 |           0 |     12 | 96.63 |
+| Cli      |      98 |      19 |     79 |     69 |        2 |       1 |           0 |      7 | 97.22 |
 
 Ignored mutants are skipped before the test run; errors are excluded from
 the score.
 
 ## Script audit
 
-- **Scope:** 20 source files, 1259 mutants.
-- **Test selection:** 23 test files.
-- **Result:** 1237 killed, 20 survived, 2 timeout, 0 no coverage, 0 runtime errors; **98.41%** total and covered score.
+- **Scope:** 18 source files, 1050 mutants.
+- **Test selection:** 21 test files.
+- **Result:** 1026 killed, 17 survived, 5 timeout, 0 no coverage, 2 errors.
+- **Scores:** 98.38% total, 98.38% covered, 97.90% strict kills (timeouts excluded).
+- **Dry-run net:** 363 ms (the timeout comparison input).
+- **Timeout fan-out:** coveredBy median 2, p90 5, max 5 (n=5).
 
-| Module                |  Score | Killed | Timeout | Survived | No coverage | Errors |
-| --------------------- | -----: | -----: | ------: | -------: | ----------: | -----: |
-| `scripts/adapters`    |  98.97 |     95 |       1 |        1 |           0 |      0 |
-| `env.mts`             | 100.00 |      2 |       0 |        0 |           0 |      0 |
-| `fs.mts`              |  97.14 |     34 |       0 |        1 |           0 |      0 |
-| `main-module.mts`     | 100.00 |     17 |       0 |        0 |           0 |      0 |
-| `paths.mts`           | 100.00 |      2 |       0 |        0 |           0 |      0 |
-| `process.mts`         | 100.00 |     17 |       0 |        0 |           0 |      0 |
-| `random.mts`          | 100.00 |      1 |       0 |        0 |           0 |      0 |
-| `subprocess.mts`      | 100.00 |     22 |       1 |        0 |           0 |      0 |
-| `scripts/core`        |  98.36 |   1142 |       1 |       19 |           0 |      0 |
-| `clean.mts`           |  96.99 |    129 |       0 |        4 |           0 |      0 |
-| `command.mts`         | 100.00 |      2 |       0 |        0 |           0 |      0 |
-| `dev-setup.mts`       |  99.03 |    510 |       0 |        5 |           0 |      0 |
-| `dotnet-format.mts`   |  97.22 |     70 |       0 |        2 |           0 |      0 |
-| `env-file.mts`        |  97.14 |     68 |       0 |        2 |           0 |      0 |
-| `mutation-report.mts` |  98.18 |    162 |       0 |        3 |           0 |      0 |
-| `mutation.mts`        | 100.00 |     37 |       0 |        0 |           0 |      0 |
-| `ordering.mts`        | 100.00 |     10 |       0 |        0 |           0 |      0 |
-| `paths.mts`           |  86.67 |     12 |       1 |        2 |           0 |      0 |
-| `property-seed.mts`   | 100.00 |     23 |       0 |        0 |           0 |      0 |
-| `tool-bin.mts`        | 100.00 |     11 |       0 |        0 |           0 |      0 |
-| `tree.mts`            | 100.00 |     28 |       0 |        0 |           0 |      0 |
-| `verify.mts`          |  98.77 |     80 |       0 |        1 |           0 |      0 |
+| Module              |  Mutants |   Killed | Survived | Timeout | No cov |      Score |    Covered | Survivor lines | Covered survivor lines |
+| ------------------- | -------: | -------: | -------: | ------: | -----: | ---------: | ---------: | -------------: | ---------------------: |
+| `scripts/adapters`  |       97 |       95 |        1 |       1 |      0 |     98.97% |     98.97% |              1 |                      1 |
+| `env.mts`           |        2 |        2 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `fs.mts`            |       35 |       34 |        1 |       0 |      0 |     97.14% |     97.14% |              1 |                      1 |
+| `main-module.mts`   |       17 |       17 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `paths.mts`         |        2 |        2 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `process.mts`       |       17 |       17 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `random.mts`        |        1 |        1 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `subprocess.mts`    |       23 |       22 |        0 |       1 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `scripts/core`      |      953 |      931 |       16 |       4 |      0 |     98.32% |     98.32% |             13 |                     13 |
+| `clean.mts`         |      133 |      129 |        4 |       0 |      0 |     96.99% |     96.99% |              3 |                      3 |
+| `command.mts`       |        2 |        2 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `dev-setup.mts`     |      510 |      505 |        5 |       0 |      0 |     99.02% |     99.02% |              5 |                      5 |
+| `dotnet-format.mts` |       72 |       70 |        2 |       0 |      0 |     97.22% |     97.22% |              2 |                      2 |
+| `env-file.mts`      |       70 |       68 |        2 |       0 |      0 |     97.14% |     97.14% |              1 |                      1 |
+| `ordering.mts`      |       10 |       10 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `paths.mts`         |       15 |       11 |        2 |       2 |      0 |     86.67% |     86.67% |              1 |                      1 |
+| `property-seed.mts` |       23 |       21 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `tool-bin.mts`      |       11 |       11 |        0 |       0 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `tree.mts`          |       28 |       26 |        0 |       2 |      0 |    100.00% |    100.00% |              0 |                      0 |
+| `verify.mts`        |       79 |       78 |        1 |       0 |      0 |     98.73% |     98.73% |              1 |                      1 |
+| **All**             | **1050** | **1026** |   **17** |   **5** |  **0** | **98.38%** | **98.38%** |          **—** |                  **—** |
 
 Survivors are audit follow-up, not a gate failure; triage by survivor cluster
 rather than relying on the aggregate score alone.
