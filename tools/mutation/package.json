@@ -3,9 +3,8 @@
     "private": true,
     "description": "Isolated StrykerJS audit tool for the script tooling (own lockfile and TypeScript pin)",
     "scripts": {
-        "mutation:scripts:dry": "cd ../.. && tools/mutation/node_modules/.bin/stryker run tools/mutation/stryker-js.config.mjs --dryRunOnly",
-        "mutation:scripts": "cd ../.. && tools/mutation/node_modules/.bin/stryker run tools/mutation/stryker-js.config.mjs",
-        "mutation:baseline": "cd ../.. && node scripts/lib/mutation-report.mts"
+        "mutation:scripts:dry": "cd ../.. && mkdir -p .mutation-testing && tools/mutation/node_modules/.bin/stryker run tools/mutation/stryker-js.config.mjs --dryRunOnly",
+        "mutation:scripts": "cd ../.. && mkdir -p .mutation-testing && tools/mutation/node_modules/.bin/stryker run tools/mutation/stryker-js.config.mjs"
     },
     "devDependencies": {
         "@stryker-mutator/core": "10.1.1",

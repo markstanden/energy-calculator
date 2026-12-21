@@ -45,12 +45,7 @@ function createEnvironment(metaUrl: string): VerifyEnvironment {
         solution: "EnergyCalculator.slnx",
         env,
         runner: createCommandRunner(),
-        shellFiles: shellFilesFor({
-            scriptNames,
-            mutationRunnerExists: fileExists(
-                joinPath(root, "tools/mutation/run.sh"),
-            ),
-        }),
+        shellFiles: shellFilesFor({ scriptNames }),
         shellcheck: findExecutable(
             "shellcheck",
             env.PATH ?? "",

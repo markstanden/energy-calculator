@@ -47,7 +47,7 @@ test("selectCleanTargets_ArtifactDirsAndFiles_AreSelectedAndPruned", () => {
         { path: "CodeCoverage", kind: "directory" },
         { path: ".mutation-testing", kind: "directory" },
         {
-            path: ".mutation-testing/scripts-report.json",
+            path: ".mutation-testing/report.json",
             kind: "file",
         },
         { path: "coverage", kind: "directory" },

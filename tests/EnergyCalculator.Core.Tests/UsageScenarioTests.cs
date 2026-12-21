@@ -5,7 +5,7 @@ namespace EnergyCalculator.Core.Tests;
 public sealed class UsageScenarioTests
 {
     [Fact]
-    public void Constructor_ValidValues_StoresTheScenario()
+    public static void Constructor_ValidValues_StoresTheScenario()
     {
         // Arrange
         UsageProfile profile = new(ValidDays());

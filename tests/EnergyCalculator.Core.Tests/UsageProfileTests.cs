@@ -13,7 +13,7 @@ public sealed class UsageProfileTests
     [InlineData(DayOfWeek.Thursday)]
     [InlineData(DayOfWeek.Friday)]
     [InlineData(DayOfWeek.Saturday)]
-    public void ForDay_ValidProfile_ReturnsTheDayIntervals(DayOfWeek day)
+    public static void ForDay_ValidProfile_ReturnsTheDayIntervals(DayOfWeek day)
     {
         // Arrange
         decimal[] expected = [.. Enumerable.Repeat(0.5m, UsageProfile.IntervalsPerDay)];
@@ -37,7 +37,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_MissingDay_ThrowsArgumentException()
+    public static void Constructor_MissingDay_ThrowsArgumentException()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
@@ -70,7 +70,7 @@ public sealed class UsageProfileTests
     [Theory]
     [InlineData(47)]
     [InlineData(49)]
-    public void Constructor_IntervalCountOtherThan48_ThrowsArgumentException(int count)
+    public static void Constructor_IntervalCountOtherThan48_ThrowsArgumentException(int count)
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
@@ -87,7 +87,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_NegativeInterval_ThrowsArgumentException()
+    public static void Constructor_NegativeInterval_ThrowsArgumentException()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
@@ -106,7 +106,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_ZeroIntervals_AcceptsTheBoundary()
+    public static void Constructor_ZeroIntervals_AcceptsTheBoundary()
     {
         // Act
         UsageProfile profile = new(CreateDays(0m));
@@ -117,7 +117,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_MutatingSourceArray_LeavesProfileUnchanged()
+    public static void Constructor_MutatingSourceArray_LeavesProfileUnchanged()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
@@ -132,7 +132,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void Constructor_ReplacingSourceDay_LeavesProfileUnchanged()
+    public static void Constructor_ReplacingSourceDay_LeavesProfileUnchanged()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> days = CreateDays(1m);
@@ -147,7 +147,7 @@ public sealed class UsageProfileTests
     }
 
     [Fact]
-    public void ForDay_ReturnedDay_CannotBeMutated()
+    public static void ForDay_ReturnedDay_CannotBeMutated()
     {
         // Arrange
         UsageProfile profile = new(CreateDays(1m));

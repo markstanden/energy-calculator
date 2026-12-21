@@ -5,7 +5,7 @@ namespace EnergyCalculator.Cli.Tests;
 public sealed class CliArgumentsParserTests
 {
     [Fact]
-    public void Parse_RequiredOptions_ReturnsDefaultArguments()
+    public static void Parse_RequiredOptions_ReturnsDefaultArguments()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(["--usage", "usage.json", "--providers", "providers.json"]);
@@ -18,7 +18,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void Parse_OptionalOptions_ReturnsConfiguredArguments()
+    public static void Parse_OptionalOptions_ReturnsConfiguredArguments()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(
@@ -35,7 +35,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void Parse_TableFormat_ReturnsTableArguments()
+    public static void Parse_TableFormat_ReturnsTableArguments()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(
@@ -50,7 +50,7 @@ public sealed class CliArgumentsParserTests
     [Theory]
     [InlineData("--help")]
     [InlineData("-h")]
-    public void Parse_HelpFlag_RequestsHelp(string helpFlag)
+    public static void Parse_HelpFlag_RequestsHelp(string helpFlag)
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse([helpFlag]);
@@ -72,7 +72,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void Parse_UnknownArgument_ReturnsError()
+    public static void Parse_UnknownArgument_ReturnsError()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(["--bogus"]);
@@ -89,7 +89,7 @@ public sealed class CliArgumentsParserTests
     [InlineData("--providers")]
     [InlineData("--year")]
     [InlineData("--format")]
-    public void Parse_WhenOptionHasNoValue_ReturnsError(string option)
+    public static void Parse_WhenOptionHasNoValue_ReturnsError(string option)
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse([option]);
@@ -103,7 +103,7 @@ public sealed class CliArgumentsParserTests
     [InlineData("abc")]
     [InlineData("0")]
     [InlineData("10000")]
-    public void Parse_InvalidYear_ReturnsError(string year)
+    public static void Parse_InvalidYear_ReturnsError(string year)
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(
@@ -117,7 +117,7 @@ public sealed class CliArgumentsParserTests
     [Theory]
     [InlineData("1", 1)]
     [InlineData("9999", 9999)]
-    public void Parse_BoundaryYear_ReturnsArguments(string yearText, int expectedYear)
+    public static void Parse_BoundaryYear_ReturnsArguments(string yearText, int expectedYear)
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(
@@ -129,7 +129,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void Parse_InvalidFormat_ReturnsError()
+    public static void Parse_InvalidFormat_ReturnsError()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(
@@ -140,7 +140,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void Parse_MissingUsage_ReturnsError()
+    public static void Parse_MissingUsage_ReturnsError()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(["--providers", "providers.json"]);
@@ -150,7 +150,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void Parse_MissingProviders_ReturnsError()
+    public static void Parse_MissingProviders_ReturnsError()
     {
         // Act
         CliParseResult result = CliArgumentsParser.Parse(["--usage", "usage.json"]);
@@ -160,7 +160,7 @@ public sealed class CliArgumentsParserTests
     }
 
     [Fact]
-    public void HelpText_ListsDocumentedUsageAndOptions()
+    public static void HelpText_ListsDocumentedUsageAndOptions()
     {
         // Act
         string helpText = CliArgumentsParser.HelpText;

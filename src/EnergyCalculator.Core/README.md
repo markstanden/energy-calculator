@@ -38,5 +38,5 @@ cost calculations and never performs an effect itself.
 ```bash
 ./scripts/verify.sh            # script tests, format, build, tests
 defined comply                 # full gate, 100% line/branch coverage
-./tools/mutation/run.sh        # audit-only Stryker.NET run (Core target)
+mutation-harness audit --foreground  # audit-only mutation run (all targets)
 ```

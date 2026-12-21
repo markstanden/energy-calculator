@@ -37,5 +37,5 @@ to Core and rendering to Adapters.
 ```bash
 ./scripts/verify.sh            # script tests, format, build, tests
 defined comply                 # full gate, 100% line/branch coverage
-./tools/mutation/run.sh        # audit-only Stryker.NET runs (Core + Adapters + Cli)
+mutation-harness audit --foreground  # audit-only mutation run (all targets)
 ```

@@ -7,7 +7,7 @@ public sealed class EnergyCostCalculatorTests
     private static readonly ProviderTariff _standardTariff = new("Example Fixed", 50m, 10m);
 
     [Fact]
-    public void Compare_For2026_ReturnsTwelveCalendarMonths()
+    public static void Compare_For2026_ReturnsTwelveCalendarMonths()
     {
         // Act
         EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2026);
@@ -22,7 +22,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_ForJanuary_ReturnsExpectedMonthlyCost()
+    public static void Compare_ForJanuary_ReturnsExpectedMonthlyCost()
     {
         // Act
         EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2026);
@@ -33,7 +33,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_ForLeapYearFebruary_UsesTwentyNineDays()
+    public static void Compare_ForLeapYearFebruary_UsesTwentyNineDays()
     {
         // Act
         EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2024);
@@ -44,7 +44,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_ForFullYear_SumsMonthlyCostsIntoAnnualTotals()
+    public static void Compare_ForFullYear_SumsMonthlyCostsIntoAnnualTotals()
     {
         // Act
         EnergyCostComparison result = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], 2026);
@@ -57,7 +57,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_MultipleProviders_ReturnsEachProviderInInputOrder()
+    public static void Compare_MultipleProviders_ReturnsEachProviderInInputOrder()
     {
         // Arrange
         ProviderTariff[] providers =
@@ -158,7 +158,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_FractionalComponents_RoundsBeforeSumming()
+    public static void Compare_FractionalComponents_RoundsBeforeSumming()
     {
         // Arrange
         Dictionary<DayOfWeek, IReadOnlyList<decimal>> usageDays = CreateUsageDays(0m);
@@ -201,7 +201,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_NoProviders_ThrowsArgumentException()
+    public static void Compare_NoProviders_ThrowsArgumentException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [], 2026);
@@ -226,7 +226,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void Compare_DuplicateProviderNamesIgnoringCase_ThrowsArgumentException()
+    public static void Compare_DuplicateProviderNamesIgnoringCase_ThrowsArgumentException()
     {
         // Arrange
         ProviderTariff[] providers =
@@ -248,7 +248,7 @@ public sealed class EnergyCostCalculatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(10000)]
-    public void Compare_YearOutOfRange_ThrowsArgumentOutOfRangeException(int year)
+    public static void Compare_YearOutOfRange_ThrowsArgumentOutOfRangeException(int year)
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.Compare(CreateUsage(1m), [_standardTariff], year);
@@ -319,7 +319,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_NoScenarios_ThrowsArgumentException()
+    public static void CompareScenarios_NoScenarios_ThrowsArgumentException()
     {
         // Act
         Action act = () => _ = EnergyCostCalculator.CompareScenarios([], [_standardTariff], 2026);
@@ -344,7 +344,7 @@ public sealed class EnergyCostCalculatorTests
     }
 
     [Fact]
-    public void CompareScenarios_DuplicateScenarioNamesIgnoringCase_ThrowsArgumentException()
+    public static void CompareScenarios_DuplicateScenarioNamesIgnoringCase_ThrowsArgumentException()
     {
         // Arrange
         UsageScenario[] scenarios =

@@ -53,11 +53,7 @@ function fakeEnvironment({
             solution: "App.slnx",
             env: {},
             runner,
-            shellFiles: [
-                "scripts/a.sh",
-                ".githooks/pre-commit",
-                "tools/mutation/run.sh",
-            ],
+            shellFiles: ["scripts/a.sh", ".githooks/pre-commit"],
             shellcheck,
             tsc,
             stdout: { write: (chunk) => stdout.push(chunk) },
@@ -86,7 +82,7 @@ test("runVerifyCli_FullRun_RunsEveryStepInOrder", () => {
         {
             code: 0,
             commands: [
-                "/usr/bin/shellcheck scripts/a.sh .githooks/pre-commit tools/mutation/run.sh",
+                "/usr/bin/shellcheck scripts/a.sh .githooks/pre-commit",
                 "node --test scripts/core/*.test.mts scripts/adapters/*.test.mts",
                 "/repo/node_modules/.bin/tsc --noEmit",
                 "/repo/scripts/dotnet-format.sh",
@@ -190,28 +186,27 @@ test("runVerifyCli_BuildFailure_StopsBeforeTests", () => {
     assert.deepEqual({ code, calls: fake.calls.length }, { code: 1, calls: 5 });
 });
 
-test("shellFilesFor_ScriptNamesAndRunnerFlag_ReturnsTrackedShellList", () => {
+test("shellFilesFor_ScriptNames_ReturnsTrackedShellList", () => {
     // Arrange
     const scriptNames = ["verify.sh", "clean.sh", "clean.mts", "dev-setup.sh"];
 
     // Act
-    const [withRunner, withoutRunner] = [
-        { scriptNames, mutationRunnerExists: true },
-        { scriptNames: [], mutationRunnerExists: false },
+    const [withScripts, withoutScripts] = [
+        { scriptNames },
+        { scriptNames: [] },
     ].map((options) => shellFilesFor(options));
 
     // Assert
     assert.deepEqual(
-        { withRunner, withoutRunner },
+        { withScripts, withoutScripts },
         {
-            withRunner: [
+            withScripts: [
                 "scripts/clean.sh",
                 "scripts/dev-setup.sh",
                 "scripts/verify.sh",
                 ".githooks/pre-commit",
-                "tools/mutation/run.sh",
             ],
-            withoutRunner: [".githooks/pre-commit"],
+            withoutScripts: [".githooks/pre-commit"],
         },
     );
 });
