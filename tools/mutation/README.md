@@ -188,6 +188,10 @@ carries the grouped per-module table, totals, strict/covered scores, dry-run
 net time, timeout fan-out and NotCovering tests; raw reports stay gitignored.
 Never hand-edit it.
 
+SonarQube excludes `tools/**` from coverage (`.github/workflows/sonarqube--scan.yml`)
+to mirror the gate's coverage boundary: audit tooling stays analysed for issues
+but is not counted as uncovered product source.
+
 ## Survivor triage
 
 The 2026-12-21 full audit at `MUTATION_CONCURRENCY=16` (18 source files, 1050

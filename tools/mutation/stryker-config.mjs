@@ -35,6 +35,22 @@ export const baseConfig = {
     ],
 };
 
+function invalidConcurrency(raw) {
+    return new TypeError(
+        `MUTATION_CONCURRENCY must be a positive integer; got: ${raw}`,
+    );
+}
+
+function compareCodeUnits(left, right) {
+    if (left < right) {
+        return -1;
+    }
+    if (left > right) {
+        return 1;
+    }
+    return 0;
+}
+
 /**
  * Parse MUTATION_CONCURRENCY: unset or empty uses the portable default,
  * otherwise a positive safe integer.
@@ -47,15 +63,11 @@ export function parseConcurrency(raw) {
         return DEFAULT_CONCURRENCY;
     }
     if (!/^[1-9]\d*$/u.test(raw)) {
-        throw new Error(
-            `MUTATION_CONCURRENCY must be a positive integer; got: ${raw}`,
-        );
+        throw invalidConcurrency(raw);
     }
     const concurrency = Number(raw);
     if (!Number.isSafeInteger(concurrency)) {
-        throw new Error(
-            `MUTATION_CONCURRENCY must be a positive integer; got: ${raw}`,
-        );
+        throw invalidConcurrency(raw);
     }
     return concurrency;
 }
@@ -74,5 +86,5 @@ export function selectTestFiles({ gitFiles, excludedTests }) {
         .split("\n")
         .map((file) => file.trim())
         .filter((file) => file.length > 0 && !excludedTests.has(file))
-        .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+        .sort(compareCodeUnits);
 }

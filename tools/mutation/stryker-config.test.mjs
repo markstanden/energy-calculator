@@ -23,6 +23,7 @@ for (const raw of INVALID_CONCURRENCY) {
     test(`parseConcurrency invalid value ${raw} throws diagnostic`, () => {
         // Act & Assert
         assert.throws(() => parseConcurrency(raw), {
+            name: "TypeError",
             message: `MUTATION_CONCURRENCY must be a positive integer; got: ${raw}`,
         });
     });
