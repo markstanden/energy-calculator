@@ -37,8 +37,8 @@ const MAX_OVERRIDE_SEED = 2_000_000_000;
 
 /**
  * The generated override domain: zero and positive integer seed text up to
- * the sampling cap `MAX_OVERRIDE_SEED`; the contract accepts any non-negative
- * ASCII digits string.
+ * the sampling cap `MAX_OVERRIDE_SEED`; `Number(seedText)` is exact across
+ * this range, so the oracle stays independent of precision loss above it.
  */
 const overrideSeedArbitrary = fc
     .oneof(
@@ -156,6 +156,16 @@ test("malformedOverrideArbitrary_reachesEmptyAndIllegalShapes", () => {
         "the whitespace-only override is reached",
     );
     assert.equal(
+        samples.includes(" 42"),
+        true,
+        "the leading-space override is reached",
+    );
+    assert.equal(
+        samples.includes("\r42"),
+        true,
+        "the carriage-return override is reached",
+    );
+    assert.equal(
         samples.includes("-1"),
         true,
         "the negative override is reached",
@@ -191,9 +201,19 @@ test("malformedOverrideArbitrary_reachesEmptyAndIllegalShapes", () => {
         "the hexadecimal-looking override is reached",
     );
     assert.equal(
+        samples.includes("3,000"),
+        true,
+        "the thousands-separator override is reached",
+    );
+    assert.equal(
         samples.includes("١٢"),
         true,
         "the non-ASCII digit override is reached",
+    );
+    assert.equal(
+        samples.includes("１"),
+        true,
+        "the fullwidth-digit override is reached",
     );
     assert.equal(
         samples.some(hasNonAscii),
