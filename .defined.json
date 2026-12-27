@@ -1,13 +1,6 @@
 {
-    "version": "6d5532ff4efb",
-    "seed": [
-        "editorconfig",
-        "gitattributes",
-        "dotnetProps",
-        "tsconfig",
-        "agentsBlock",
-        "workflow"
-    ],
+    "version": "8728b706b196",
+    "seed": ["editorconfig", "gitattributes", "dotnetProps", "tsconfig", "agentsBlock", "workflow"],
     "dotnet": {
         "testProjects": [
             "tests/EnergyCalculator.Adapters.Tests/EnergyCalculator.Adapters.Tests.csproj",
@@ -88,8 +81,6 @@
                 "scripts/adapters/subprocess.mts": ["subprocess"]
             }
         },
-        "boundaries": [
-            { "from": ["scripts/core/**"], "allow": ["scripts/core/**"] }
-        ]
+        "boundaries": [{ "from": ["scripts/core/**"], "allow": ["scripts/core/**"] }]
     }
 }
